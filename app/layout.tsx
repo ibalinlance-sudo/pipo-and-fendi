@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     applicationName: couple,
-    keywords: [...new Set([couple, `${w.groom} and ${w.bride}`, `${w.bride} and ${w.groom}`, `${w.groomFull} and ${w.brideFull}`, `${w.groom} and ${w.bride} wedding`, `${w.groomFull.split(" ").pop()} ${w.brideFull.split(" ").pop()} wedding`, "wedding", "wedding invitation", "Lipa City wedding", "Batangas wedding", "Talisay Lipa wedding", `${w.groom} and ${w.bride} wedding invitation`, "RSVP", w.dateLabel, w.ceremony.name, w.reception.name, w.hashtag].filter(Boolean))],
+    keywords: [...new Set([couple, `${w.groom} and ${w.bride}`, `${w.bride} and ${w.groom}`, `${w.groomFull} and ${w.brideFull}`, `${w.groom} and ${w.bride} wedding`, `${w.groomFull.split(" ").pop()} ${w.brideFull.split(" ").pop()} wedding`, "wedding", "wedding invitation", "Batangas wedding", "Alitagtag wedding", "Sefriya Farm and Orchard wedding", "garden wedding", `${w.groom} and ${w.bride} wedding invitation`, "RSVP", w.dateLabel, w.ceremony.name, w.reception.name, w.hashtag].filter(Boolean))],
     authors: [{ name: couple }],
     creator: couple,
     category: "wedding",
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f7f0e3", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fdf3e6", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // fonts & colours chosen in the dashboard (validated in lib/theme.ts)

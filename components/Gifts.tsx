@@ -4,6 +4,7 @@ import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import { IconCopy, IconCheck } from "./Icons";
 import { useToast, copyText } from "./useToast";
+import SectionDeco from "./SectionDeco";
 
 export default function Gifts() {
   const wedding = useWedding();
@@ -22,7 +23,8 @@ export default function Gifts() {
   };
 
   return (
-    <section id="gifts" className="section sec-cream grain center gifts">
+    <section id="gifts" className="section sec-cream grain center gifts has-deco">
+      <SectionDeco spots={["tr", "bl"]} frame={false} />
       <div className="container">
         <header className="reveal">
           <p className="gifts-script">With Gratitude</p>

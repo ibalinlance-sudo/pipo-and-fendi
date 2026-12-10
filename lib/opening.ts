@@ -2,20 +2,21 @@
 // is drawn from the palette built here; light and dark tones are derived from the chosen colours.
 
 export const OPENING_COLORS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#e6d6bb" },
-  { key: "stripe1", label: "Liner stripe 1", hint: "Dark stripe inside the envelope", def: "#e3d3b8" },
-  { key: "stripe2", label: "Liner stripe 2", hint: "Light stripe inside the envelope", def: "#f7f0e3" },
-  { key: "petal", label: "Liner flowers", hint: "Roses and leaves printed on the liner", def: "#b8754a" },
-  { key: "ink", label: "Flower outlines", hint: "Line drawing of the liner flowers", def: "#6f4e37" },
-  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#b8955f" },
+  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#7c8434" },
+  { key: "stripe1", label: "Liner stripe 1", hint: "Dark stripe inside the envelope", def: "#f2c4cb" },
+  { key: "stripe2", label: "Liner stripe 2", hint: "Light stripe inside the envelope", def: "#fdf3e6" },
+  { key: "petal", label: "Liner flowers", hint: "Roses and leaves printed on the liner", def: "#ec8195" },
+  { key: "ink", label: "Flower outlines", hint: "Line drawing of the liner flowers", def: "#565713" },
+  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#7a1a35" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Bouquets included with the site (public/decoration). Tall ones hang down the envelope's side automatically.
 export const BOUQUETS: [src: string, name: string, tall: boolean][] = [
-  ["/decoration/bottom-left.webp", "Terracotta lily & cream blossoms (left)", false],
-  ["/decoration/bottom-right.webp", "Champagne rose & cream blossoms (right)", false],
+  ["/decoration/envelope-flower.webp", "Hibiscus, heliconia & palm leaves", false],
+  ["/decoration/bottom-left.webp", "Pink leaves & blossom sprigs (left)", false],
+  ["/decoration/bottom-right.webp", "Hibiscus & blossoms (right)", false],
 ];
 /** The envelope's bouquet. Bouquets of the earlier template (no longer in public/decoration) that a dashboard save may still
  *  hold mean "the default" now, so the envelope never shows a missing picture. */

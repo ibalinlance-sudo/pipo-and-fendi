@@ -8,7 +8,7 @@ export default function Invitation() {
   return (
     <section id="invitation" className="invite center">
       <div className="invite-card narrow reveal">
-        <span className="invite-mono" aria-hidden><Monogram /></span>
+        <span className="invite-mono" aria-hidden><Monogram full /></span>
         <p className="eyebrow">With Grateful Hearts</p>
         <p className="invite-names">{wedding.groomFull} <span className="amp">&amp;</span> {wedding.brideFull}</p>
         <span className="invite-orn" aria-hidden>

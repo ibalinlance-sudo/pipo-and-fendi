@@ -81,7 +81,7 @@ export default function SealBurst({ fire, origin }: { fire: boolean; origin: Rea
     };
     const halo = (r: number, a: number) => {
       const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, r);
-      g.addColorStop(0, `rgba(255,248,228,${a})`); g.addColorStop(0.35, `rgba(250,222,160,${a * 0.5})`); g.addColorStop(1, "rgba(240,204,130,0)");
+      g.addColorStop(0, `rgba(255,248,228,${a})`); g.addColorStop(0.35, `rgba(250,222,160,${a * 0.5})`); g.addColorStop(1, "rgba(224, 147, 162, 0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, r, 0, 6.28); ctx.fill();
     };
 

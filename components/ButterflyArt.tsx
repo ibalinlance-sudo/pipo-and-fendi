@@ -1,19 +1,20 @@
 // The butterfly drawing, shared by the envelope (EnvButterflies) and the garden (ButterflyGarden).
 // Wings flap in 3D through CSS (globals.css .bfly); --flap sets the wingbeat.
-// Five tones from the wedding motif (Pastel Pink #E3D3B7 · Pastel Blue #E2CFAF · Beige #DCCBB0): pastel pink,
-// dusty rose, pastel blue, powder blue and champagne beige. Each wing deepens toward the body and the edge,
-// so the pastel butterflies stay visible on the pale pink pages.
+// Six tropical tones from the couple's palette, each a real-looking species: hibiscus pink, coral peach, butter yellow,
+// powder blue (the ladies' gowns), a mossy-lime swallowtail and a blush one with a burgundy margin. Each wing deepens from
+// the body out to a darker edge, with pale marginal spots and an eyespot, so they read clearly on ivory paper and on moss.
 
 type Tone = {
   wing: [string, string, string, string, string]; // gradient from the body out to the wing edge
   stroke: string; band: string; vein: string; eye: string; spot: string;
 };
 export const BUTTERFLY_TONES: Tone[] = [
-  { wing: ["#aa9276", "#d2bc96", "#e3d3b7", "#f2e8d8", "#b5a087"], stroke: "#917c63", band: "#9a8368", vein: "#7e6952", eye: "#88735c", spot: "#fcfaf6" }, // pastel pink
-  { wing: ["#9d8160", "#c7ac8d", "#e2cfaf", "#f2e9d9", "#b09372"], stroke: "#886d4f", band: "#8d7355", vein: "#725944", eye: "#81684c", spot: "#fcfaf7" }, // pastel blue
-  { wing: ["#a9895a", "#c8ac80", "#dccbb0", "#f0e6d4", "#b89a6a"], stroke: "#937649", band: "#9c7e50", vein: "#7c6442", eye: "#8a6e48", spot: "#fffaf2" }, // champagne beige
-  { wing: ["#92795d", "#baa083", "#ddcaa9", "#f0e6d4", "#a38a6e"], stroke: "#7d684f", band: "#876f54", vein: "#665342", eye: "#715c49", spot: "#fcfaf6" }, // dusty rose
-  { wing: ["#9a8368", "#c4af96", "#e3d4b9", "#f3ebdf", "#ab9479"], stroke: "#877157", band: "#8B765D", vein: "#6e5a48", eye: "#806b52", spot: "#fdfbf8" }, // powder blue
+  { wing: ["#b5304f", "#e0607e", "#f29aac", "#fbd3da", "#d9506f"], stroke: "#8a1f3d", band: "#7a1a35", vein: "#6b1530", eye: "#7a1a35", spot: "#fff8f2" }, // hibiscus pink
+  { wing: ["#d4583f", "#ee8a6a", "#f7b593", "#fde2cf", "#e07052"], stroke: "#a8432f", band: "#8e3524", vein: "#7a2e1f", eye: "#5a2a14", spot: "#fff8f2" }, // coral peach
+  { wing: ["#c9962c", "#ebc260", "#f8dc95", "#fff3d4", "#d9a73e"], stroke: "#8e6a1c", band: "#565713", vein: "#6b5416", eye: "#565713", spot: "#fffaf0" }, // butter yellow
+  { wing: ["#5d86b8", "#86a9d4", "#b2cce8", "#e6f0fa", "#7699c6"], stroke: "#3f6491", band: "#2f4f74", vein: "#365a85", eye: "#7a1a35", spot: "#ffffff" }, // powder blue
+  { wing: ["#6b7019", "#9da32c", "#c8cd62", "#eef0c4", "#898c27"], stroke: "#4f5212", band: "#3d3f0e", vein: "#45470f", eye: "#ec8195", spot: "#fffbe8" }, // mossy swallowtail
+  { wing: ["#d97a8f", "#efa9b6", "#f8cfd6", "#fff0f2", "#e590a2"], stroke: "#a43a55", band: "#7a1a35", vein: "#93334c", eye: "#565713", spot: "#fff8f2" }, // blush & burgundy
 ];
 const toneOf = (i: number) => BUTTERFLY_TONES[((i % BUTTERFLY_TONES.length) + BUTTERFLY_TONES.length) % BUTTERFLY_TONES.length];
 
@@ -79,14 +80,14 @@ function Body() {
     <svg className="bf-body" viewBox="0 0 20 110" aria-hidden>
       <defs>
         <linearGradient id="bf-body-g" x1="0" x2="1">
-          <stop offset="0" stopColor="#5c554e" /><stop offset=".45" stopColor="#8a788e" /><stop offset="1" stopColor="#4c4640" />
+          <stop offset="0" stopColor="#3b2a20" /><stop offset=".45" stopColor="#6b5a48" /><stop offset="1" stopColor="#2e2018" />
         </linearGradient>
       </defs>
       {/* antennae with clubbed tips */}
-      <g fill="none" stroke="#5c554e" strokeWidth=".9" strokeLinecap="round">
+      <g fill="none" stroke="#3b2a20" strokeWidth=".9" strokeLinecap="round">
         <path d="M9 30 C 7 20, 3 12, 0 4" /><path d="M11 30 C 13 20, 17 12, 20 4" />
       </g>
-      <circle cx="0.6" cy="4.5" r="1.4" fill="#5c554e" /><circle cx="19.4" cy="4.5" r="1.4" fill="#5c554e" />
+      <circle cx="0.6" cy="4.5" r="1.4" fill="#3b2a20" /><circle cx="19.4" cy="4.5" r="1.4" fill="#3b2a20" />
       <ellipse cx="10" cy="34" rx="3.6" ry="3.4" fill="url(#bf-body-g)" />
       <ellipse cx="10" cy="46" rx="3.8" ry="9" fill="url(#bf-body-g)" />
       <ellipse cx="10" cy="72" rx="2.8" ry="17" fill="url(#bf-body-g)" />

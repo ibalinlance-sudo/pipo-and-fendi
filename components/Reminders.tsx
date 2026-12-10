@@ -62,7 +62,7 @@ export default function Reminders() {
   }, [inView, held, active, photos.length]);
   return (
     <section id="reminders" className="section reminders grain has-deco">
-      <SectionDeco spots={["tl", "br"]} frame={false} />
+      <SectionDeco spots={["tl", "tr", "bl", "br"]} frame={false} />
       {/* moving background: slow blush and terracotta glows, rising glassy bubbles and twinkling sparkles */}
       <div className="gr-bg" aria-hidden>
         <span className="gr-glow gr-glow-1" /><span className="gr-glow gr-glow-2" /><span className="gr-glow gr-glow-3" />

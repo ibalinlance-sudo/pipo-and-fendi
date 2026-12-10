@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 import { IconChevron } from "./Icons";
-import SectionDeco from "./SectionDeco";
 
 // Bold every "Semi formal / Formal" (any case/spacing) so the attire stands out.
 function highlightAttire(text: string) {
@@ -65,8 +64,7 @@ export default function DressCode() {
           {dc.subtitle && <p className="dress-sub">{dc.subtitle}</p>}
         </div>
       </div>
-      <div className="section dress-body has-deco" style={{ paddingTop: 8 }}>
-        <SectionDeco spots={["bl"]} frame={false} />
+      <div className="section dress-body" style={{ paddingTop: 8 }}>
         {dc.showGuide !== false && dc.guideImage && (
           <figure className="dress-guide reveal d1">
             <img src={dc.guideImage} alt="Guest attire guide in the wedding colors" loading="lazy" decoding="async" />
@@ -86,7 +84,25 @@ export default function DressCode() {
             </div>
           )}
           {dc.intro && <DressNote text={dc.intro} />}
-          {groups.length > 0 && (
+          {groups.length > 0 && dc.layout === "cards" && (
+            // "cards": every look shown at once, side by side (stacked on phones) — for a short list such as Gentlemen / Ladies
+            <div className="looks">
+              {groups.map((g, i) => (
+                <article key={g.title + i} className={`look reveal d${Math.min(i + 1, 3)}`}>
+                  {g.image && <img className="look-img" src={g.image} alt={`${g.title}: attire inspiration`} loading="lazy" decoding="async" />}
+                  <h3 className="look-title">{g.title}</h3>
+                  {[g.gentlemen, g.ladies].filter(Boolean).map((t, k) => <p key={k} className="look-text">{highlightAttire(t)}</p>)}
+                  {g.colors.length > 0 && (
+                    <span className="swatch-row look-swatches" aria-hidden>
+                      {g.colors.map((c, k) => <span key={c + k} className="swatch" style={{ background: c, ["--k" as string]: k }} title={c} />)}
+                    </span>
+                  )}
+                  {g.note && <p className="look-note">{g.note}</p>}
+                </article>
+              ))}
+            </div>
+          )}
+          {groups.length > 0 && dc.layout !== "cards" && (
             <div className="acc reveal d1">
               {groups.map((g, i) => {
                 const isOpen = open === i;

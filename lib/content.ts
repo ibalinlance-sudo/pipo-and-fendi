@@ -1,6 +1,7 @@
 import { defaultWedding, mergeContent, type Wedding } from "./wedding";
 import { appsScriptConfigured, scriptGet } from "./appsScript";
 import { normalizeInvites } from "./entourage";
+import { guestList } from "./guests";
 
 export const CONTENT_TAG = "wedding-content";
 
@@ -12,6 +13,16 @@ export type LoadedContent = Wedding & { invitesSource?: InvitesSource };
 // Personal invites (and so the Entourage) come only from the sheet's "Invites" tab; it can be edited by hand there.
 // Cached and refreshed every 5 minutes, or immediately when the dashboard saves (revalidateTag).
 export async function getContent(opts: { fresh?: boolean } = {}): Promise<LoadedContent> {
+  return withGuestList(await loadContent(opts));
+}
+
+// The RSVP guest list lives in lib/guests.ts (kept out of lib/wedding.ts, which also reaches the browser). It is used
+// until a list is saved from the dashboard, like the built-in Entourage until the Invites tab has names.
+function withGuestList(c: LoadedContent): LoadedContent {
+  return c.rsvp.guestList?.length ? c : { ...c, rsvp: { ...c.rsvp, guestList } };
+}
+
+async function loadContent(opts: { fresh?: boolean }): Promise<LoadedContent> {
   if (!appsScriptConfigured()) return { ...defaultWedding, invitesSource: "offline" };
   try {
     const res = await scriptGet(

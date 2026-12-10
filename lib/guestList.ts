@@ -9,11 +9,12 @@ import { slugify, type GuestEntry, type Wedding } from "./wedding";
  */
 /** Entourage members (personal invites with an entourage role): they reply only through their personal invite link. */
 export const entourageKeys = (content: Wedding) =>
-  new Set((content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => slugify(i.name)));
+  content.rsvp.entourageReplyByLink === false ? new Set<string>() : new Set((content.invites ?? []).filter((i) => i.name.trim() && slotOf(i.role, content.customRoles)).map((i) => slugify(i.name)));
 
 async function confirmedKeys(content: Wedding): Promise<Set<string>> {
   const out = new Set<string>();
-  for (const i of content.invites ?? []) if (statusOf(i) === "approved") out.add(slugify(i.name));
+  // an approved entourage member counts as confirmed only when they reply through their personal link
+  if (content.rsvp.entourageReplyByLink !== false) for (const i of content.invites ?? []) if (statusOf(i) === "approved") out.add(slugify(i.name));
   try {
     // newest row per name wins, so someone who said yes and later declined can be found again
     const latest = new Map<string, string>();

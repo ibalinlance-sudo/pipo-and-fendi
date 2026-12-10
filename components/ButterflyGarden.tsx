@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ButterflyArt } from "./ButterflyArt";
+import { ButterflyArt, BUTTERFLY_TONES } from "./ButterflyArt";
 import type { FreeButterfly } from "./EnvButterflies";
 
 // The butterflies that came out of the envelope, living on over the whole site:
@@ -13,8 +13,9 @@ import type { FreeButterfly } from "./EnvButterflies";
 // Positions are kept in page coordinates, so a resting butterfly stays on the page as you scroll.
 // Scrolling stirs them but leaves them where they are: a resting one gives a startled flutter and a little hop and stays put,
 // one in the air jinks and flutters faster — none follow you down the page; you scroll past them.
-// Kept quiet and small (Aldrin & Cha): at most three, and once the invitation is open they live only in the first
-// section (the hero) — they fly and land there, and you scroll away from them. Other sections bring no visitors.
+// Small and gentle (Pipo & Fendi): each butterfly has a home section. The hero keeps up to three; the garden sections
+// (VISITS) each invite one or two the first time they come into view, and those stay in that section — they fly and
+// land there, and you scroll away from them. With the site full, a newcomer takes the place of one that is off screen.
 // Off for reduced motion.
 
 type B = {
@@ -23,15 +24,27 @@ type B = {
   seed: number; speed: number; startled: number; hops: number; tone: number;
   leaveAt: number; leaving: boolean; // passers-through: after leaveAt they fly off the page and are gone
   startleAt: number; // when a scroll last startled it (resting: flutter + hop in place)
+  home: string; // id of the section it lives in once the invitation is open
 };
 
 // what a butterfly may land on (whatever of these is on screen). Never buttons a guest needs to tap (View Invitation,
 // the FAQ questions): a butterfly on top would take that tap.
 const PERCH = [".env-card", ".env-pocket", ".cl", ".intro-names", "main img", ".title", ".story-photo", ".footer-seal", "h2"].join(",");
 const SPACE = 120; // px kept between butterflies (resting spots and in the air), at size 1
-const MAX = 3; // never more than this many on the site
+const MAX = 9; // never more than this many on the site
 // section id → [chance of a visit, fewest, most] — rolled once, the first time the section comes into view
-const VISITS: Record<string, [number, number, number]> = {}; // no visitors outside the hero
+const VISITS: Record<string, [number, number, number]> = {
+  "save-the-date": [0.7, 1, 1],
+  "love-story": [0.8, 1, 2],
+  details: [0.9, 1, 2],
+  "where-to-stay": [0.6, 1, 1],
+  "dress-code": [0.9, 1, 2],
+  gallery: [0.9, 1, 2],
+  playlist: [0.7, 1, 1],
+  reminders: [0.8, 1, 2],
+  gifts: [0.7, 1, 1],
+  thanks: [0.8, 1, 2],
+};
 const HERO_BURST = 0; // released from the bottom of the hero on the first scroll down it
 const HERO_MAX = 3;
 const SIZE_MAX = 0.5; // small: never drawn larger than this // at most this many land on the hero at a time (the rest settle elsewhere or keep to the sides)
@@ -68,16 +81,16 @@ export default function ButterflyGarden() {
       return x >= r.left && x <= r.right && y >= top && y <= top + r.height;
     };
 
-    // once the invitation is open they keep to the hero: its box in page coordinates (null while the envelope is up)
-    const heroBox = () => {
+    // once the invitation is open each keeps to its home section: its box in page coordinates (null while the envelope is up)
+    const homeBox = (b: B) => {
       if (document.body.classList.contains("locked")) return null;
-      const r = document.getElementById("home")?.getBoundingClientRect();
+      const r = (document.getElementById(b.home) ?? document.getElementById("home"))?.getBoundingClientRect();
       return r ? { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY } : null;
     };
 
     // somewhere to go: a free spot on something visible to land on, or a point in the air to wander through
     const pickTarget = (b: B, now: number, landChance: number) => {
-      const W = window.innerWidth, H = window.innerHeight, sy = window.scrollY, hero = heroBox();
+      const W = window.innerWidth, H = window.innerHeight, sy = window.scrollY, hero = homeBox(b);
       if (Math.random() < landChance) {
         const spots = Array.from(document.querySelectorAll<HTMLElement>(PERCH)).map((el) => el.getBoundingClientRect())
           .filter((r) => r.width > 50 && r.height > 30 && r.bottom > 80 && r.top < H - 40 && r.right > 20 && r.left < W - 20);
@@ -87,7 +100,7 @@ export default function ButterflyGarden() {
           const x = Math.min(W - 24, Math.max(24, rnd(r.left + r.width * 0.12, r.right - r.width * 0.12)));
           const y = Math.min(H - 30, Math.max(80, onEdge ? r.top + 4 : rnd(r.top + r.height * 0.15, r.bottom - r.height * 0.15)));
           if (inCenter(x, y, W, H) || !clear(b, x, y + sy)) continue;
-          if (hero && (y + sy < hero.top + 70 || y + sy > hero.bottom - 50)) continue; // only perches inside the hero
+          if (hero && (y + sy < hero.top + 70 || y + sy > hero.bottom - 50)) continue; // only perches inside its home section
           if (inHero(x, y + sy) && bs.current.filter((o) => o !== b && (o.mode === "rest" || o.land) && inHero(o.tx, o.ty)).length >= HERO_MAX) continue;
           b.tx = x; b.ty = y + sy; b.land = true;
           b.until = now + 12000; // if it somehow can't get there, choose again
@@ -116,15 +129,23 @@ export default function ButterflyGarden() {
       els.current.get(b.id)?.classList.remove("is-resting");
     };
 
-    const add = (d: FreeButterfly) => {
-      if (bs.current.length >= MAX) return;
+    const add = (d: FreeButterfly, home = "home") => {
+      if (bs.current.length >= MAX) {
+        // make room: the one furthest off screen quietly leaves (never one the guest can see)
+        const sy = window.scrollY, H = window.innerHeight;
+        const off = bs.current.filter((o) => o.y < sy - 150 || o.y > sy + H + 150)
+          .sort((a, c) => Math.abs(c.y - sy) - Math.abs(a.y - sy))[0];
+        if (!off) return;
+        bs.current = bs.current.filter((o) => o !== off);
+        setList((l) => l.filter((x) => x !== off.id));
+      }
       const id = nextId.current++;
       const now = performance.now();
       const b: B = {
         id, x: d.x, y: d.y, vx: d.vx, vy: d.vy, heading: d.heading, scale: Math.min(d.scale, SIZE_MAX), size: Math.min(d.size, SIZE_MAX), flap: d.flap,
         mode: "fly", tx: 0, ty: 0, land: false, until: 0, restHeading: 0,
         seed: Math.random() * 100, speed: rnd(80, 125) * (0.8 + d.size * 0.25), startled: 0, hops: 0, tone: d.tone ?? 0,
-        leaveAt: d.leave ? now + rnd(900, 2200) : Infinity, leaving: false, startleAt: -1e9,
+        leaveAt: d.leave ? now + rnd(900, 2200) : Infinity, leaving: false, startleAt: -1e9, home,
       };
       pickTarget(b, now, 0); // first a little wander in the open air
       b.until = now + rnd(2000, 3400);
@@ -134,14 +155,14 @@ export default function ButterflyGarden() {
     const onFree = (e: Event) => add((e as CustomEvent<FreeButterfly>).detail);
 
     // a newcomer fluttering in from the side of the screen (or up from y), heading into the page
-    const tones = () => Math.floor(Math.random() * 5);
-    const visitor = (y: number, fromBottom = false) => {
+    const tones = () => Math.floor(Math.random() * BUTTERFLY_TONES.length);
+    const visitor = (y: number, fromBottom = false, home = "home") => {
       const W = window.innerWidth, left = Math.random() < 0.5;
       const size = rnd(0.36, SIZE_MAX), speed = rnd(80, 120);
       const x = fromBottom ? sideX(W) : left ? -30 : W + 30;
       const a = fromBottom ? rnd(-Math.PI * 0.7, -Math.PI * 0.3) : left ? rnd(-0.5, 0.2) : Math.PI + rnd(-0.2, 0.5);
       add({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, heading: a * 180 / Math.PI + 90,
-        scale: size, size, flap: rnd(0.12, 0.17), tone: tones() });
+        scale: size, size, flap: rnd(0.12, 0.17), tone: tones() }, home);
     };
     const opened = () => !document.body.classList.contains("locked");
     const later: ReturnType<typeof setTimeout>[] = [];
@@ -158,7 +179,7 @@ export default function ButterflyGarden() {
       for (let k = 0; k < n; k++) later.push(setTimeout(() => {
         const r = (en.target as HTMLElement).getBoundingClientRect(), H = window.innerHeight;
         const top = Math.max(90, r.top), bottom = Math.min(H - 60, r.bottom);
-        visitor(window.scrollY + (bottom > top ? rnd(top, bottom) : rnd(90, H - 60)));
+        visitor(window.scrollY + (bottom > top ? rnd(top, bottom) : rnd(90, H - 60)), false, id);
       }, 250 + k * rnd(500, 900)));
     }), { threshold: 0.25 });
     const watch = () => Object.keys(VISITS).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });

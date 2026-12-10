@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
+import SectionDeco from "./SectionDeco";
 
 type YTPlayer = {
   loadVideoById: (id: string) => void; playVideo: () => void; pauseVideo: () => void; stopVideo: () => void;
@@ -102,7 +103,8 @@ export default function Playlist() {
   const pct = time.d ? Math.min(100, (time.t / time.d) * 100) : 0;
 
   return (
-    <section id="playlist" className="section sec-cream pl">
+    <section id="playlist" className="section sec-cream pl has-deco">
+      <SectionDeco spots={["tl", "br"]} frame={false} />
       <div className="container">
         <header className="sec-head reveal">
           <p className="eyebrow">Our Wedding Playlist</p>
