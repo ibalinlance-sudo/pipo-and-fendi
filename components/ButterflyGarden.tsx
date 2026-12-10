@@ -13,8 +13,8 @@ import type { FreeButterfly } from "./EnvButterflies";
 // Positions are kept in page coordinates, so a resting butterfly stays on the page as you scroll.
 // Scrolling stirs them but leaves them where they are: a resting one gives a startled flutter and a little hop and stays put,
 // one in the air jinks and flutters faster — none follow you down the page; you scroll past them.
-// Small and gentle (Pipo & Fendi): each butterfly has a home section. The hero keeps up to three; the garden sections
-// (VISITS) each invite one or two the first time they come into view, and those stay in that section — they fly and
+// Small and gentle (Pipo & Fendi): each butterfly has a home section. The hero keeps up to five; the garden sections
+// (VISITS: a chosen few) each invite five the first time they come into view, and those stay in that section — they fly and
 // land there, and you scroll away from them. With the site full, a newcomer takes the place of one that is off screen.
 // Off for reduced motion.
 
@@ -31,22 +31,17 @@ type B = {
 // the FAQ questions): a butterfly on top would take that tap.
 const PERCH = [".env-card", ".env-pocket", ".cl", ".intro-names", "main img", ".title", ".story-photo", ".footer-seal", "h2"].join(",");
 const SPACE = 120; // px kept between butterflies (resting spots and in the air), at size 1
-const MAX = 9; // never more than this many on the site
+const MAX = 20; // never more than this many on the site
 // section id → [chance of a visit, fewest, most] — rolled once, the first time the section comes into view
 const VISITS: Record<string, [number, number, number]> = {
-  "save-the-date": [0.7, 1, 1],
-  "love-story": [0.8, 1, 2],
-  details: [0.9, 1, 2],
-  "where-to-stay": [0.6, 1, 1],
-  "dress-code": [0.9, 1, 2],
-  gallery: [0.9, 1, 2],
-  playlist: [0.7, 1, 1],
-  reminders: [0.8, 1, 2],
-  gifts: [0.7, 1, 1],
-  thanks: [0.8, 1, 2],
+  "love-story": [1, 5, 5],
+  details: [1, 5, 5],
+  "dress-code": [1, 5, 5],
+  gallery: [1, 5, 5],
+  thanks: [1, 5, 5],
 };
-const HERO_BURST = 0; // released from the bottom of the hero on the first scroll down it
-const HERO_MAX = 3;
+const HERO_BURST = 2; // released from the bottom of the hero on the first scroll down it
+const HERO_MAX = 5;
 const SIZE_MAX = 0.5; // small: never drawn larger than this // at most this many land on the hero at a time (the rest settle elsewhere or keep to the sides)
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -198,14 +193,15 @@ export default function ButterflyGarden() {
       sv += ((sy - lastSy) / Math.max(dt, 0.001) - sv) * Math.min(1, dt * 10);
       lastSy = sy;
       const stir = Math.min(1, Math.abs(sv) / 900); // 0 = still, 1 = a quick flick
-      // a few seconds after the invitation opens, fill the hero up to three (none came from the envelope when it was skipped)
+      // a few seconds after the invitation opens, fill the hero up to five (none came from the envelope when it was skipped)
       if (!toppedUp && opened()) {
         openedAt ||= now;
         if (now - openedAt > 3500) {
           toppedUp = true;
           const hero = document.getElementById("home")?.getBoundingClientRect();
-          if (hero && hero.bottom > 0) for (let k = bs.current.length; k < MAX; k++)
-            later.push(setTimeout(() => visitor(window.scrollY + Math.max(120, Math.min(hero.bottom - 80, rnd(H * 0.25, H * 0.75)))), (k - bs.current.length) * 700));
+          const inHome = bs.current.filter((o) => o.home === "home").length;
+          if (hero && hero.bottom > 0) for (let k = inHome; k < HERO_MAX; k++)
+            later.push(setTimeout(() => visitor(window.scrollY + Math.max(120, Math.min(hero.bottom - 80, rnd(H * 0.25, H * 0.75)))), (k - inHome) * 700));
         }
       }
       // the first scroll down the hero sends a few more up from its lower edge

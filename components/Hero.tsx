@@ -98,9 +98,16 @@ export default function Hero() {
       </div>
       <div className="shade" />
 
+      {/* the bottom watercolour sprays of the envelope scene, so the hero follows on from it */}
+      <div className="hero-flora" aria-hidden>
+        {(["bottom-left", "bottom-right"] as const).map((f) => (
+          <img key={f} className={`hflora hflora-${f}`} src={`/decoration/${f}.webp`} alt="" decoding="async" />
+        ))}
+      </div>
+
       <div className="hero-inner">
         <p className="hero-eyebrow">We&rsquo;re getting married!</p>
-        <h1><CoupleName onDark /></h1>
+        <h1><CoupleName /></h1>
 
         <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>
         <p className="hero-meta">

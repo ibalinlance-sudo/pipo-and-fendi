@@ -89,7 +89,13 @@ export default function Opening() {
       held = false;
       if (!wasPlaying || userPaused.current) return;
       a.volume = 0;
-      a.play().then(() => ramp(a, 0.7)).catch(() => { a.volume = 0.7; });
+      // phones may refuse a resume that wasn't started by a tap: then the guest's next tap brings the song back
+      const resume = () => { if (!held && !userPaused.current) a.play().then(() => ramp(a, 0.7)).catch(() => {}); };
+      a.play().then(() => ramp(a, 0.7)).catch(() => {
+        a.volume = 0.7;
+        window.addEventListener("pointerdown", resume, { once: true });
+        window.addEventListener("keydown", resume, { once: true });
+      });
     };
     window.addEventListener("wedding:music-hold", hold);
     window.addEventListener("wedding:music-release", release);

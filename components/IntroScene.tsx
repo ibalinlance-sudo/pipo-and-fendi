@@ -9,8 +9,13 @@ import EnvButterflies from "./EnvButterflies";
 import { defaultWedding } from "@/lib/wedding";
 import { BOUQUETS, bouquetSrc, openingPalette, type OpeningPalette } from "@/lib/opening";
 
-// the four corner sprays of the opening scene (public/decoration)
-const FLORA = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+// the sprays framing the opening scene (public/decoration)
+// [class, picture]: the four corner sprays, plus two side sprays (reusing corner pictures, turned) to close the frame
+const FLORA = [
+  ["top-left", "top-left"], ["top-right", "top-right"], ["bottom-left", "bottom-left"], ["bottom-right", "bottom-right"],
+  ["side-left", "bottom-left"], ["side-right", "top-right"],
+  ["side-left-leaf", "top-right"], // the right side's palm leaves, mirrored onto the left
+] as const;
 
 // closed → opening (seal + flap) → rising (card drawn out) → ready (card stays in the envelope, photos fan out,
 // "View Invitation" button) → leaving → open
@@ -169,7 +174,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
 
       {/* watercolour hibiscus, heliconia and palm leaves framing the scene, like the printed invitation */}
       <div className="intro-flora" aria-hidden>
-        {FLORA.map((f) => <img key={f} className={`flora flora-${f}`} src={`/decoration/${f}.webp`} alt="" fetchPriority="high" decoding="async" />)}
+        {FLORA.map(([cls, pic]) => <img key={cls} className={`flora flora-${cls}`} src={`/decoration/${pic}.webp`} alt="" fetchPriority="high" decoding="async" />)}
       </div>
 
       {o.dust !== false && <div className="intro-dust" aria-hidden>
@@ -269,7 +274,8 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
           </span>
         </button>
 
-        {o.hint && <p className="intro-hint">{o.hint}</p>}
+        {/* hidden the moment the seal is tapped (kept in the layout so the envelope doesn't jump) */}
+        {o.hint && <p className="intro-hint" aria-hidden={stage !== "closed"}>{o.hint}</p>}
       </div>
 
       {/* the surprise: light, sparks and petals burst from the seal when it is tapped */}

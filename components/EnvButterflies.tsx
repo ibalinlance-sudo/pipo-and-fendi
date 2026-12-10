@@ -13,6 +13,11 @@ const FLIGHTS: [number, number, number, number, number, boolean, number][] = [
   [0.44, 0.5, 0, 0.13, 1800, false, 0],
   [0.58, 0.42, 450, 0.12, 1650, true, 2],
   [0.36, 0.46, 900, 0.125, 1700, false, 3],
+  [0.64, 0.44, 1300, 0.13, 1750, true, 1],
+  [0.5, 0.4, 1700, 0.12, 1600, false, 4],
+  [0.3, 0.42, 2100, 0.125, 1800, true, 0],
+  [0.7, 0.46, 2500, 0.13, 1700, false, 2],
+  [0.42, 0.38, 2900, 0.12, 1650, true, 3],
 ];
 const START_MS = 2300; // the flap is almost fully open by now (flapOpen: 0.75–2.85s)
 
@@ -45,9 +50,8 @@ export default function EnvButterflies({ fire, envRef }: { fire: boolean; envRef
     });
 
     const freed = FLIGHTS.map(() => false);
-    // 2 or 3 of them (picked at random) only pass through: they fly off the page, leaving 6–7 on the site
     const order = FLIGHTS.map((_, i) => i).sort(() => Math.random() - 0.5);
-    const leavers = new Set(order.slice(0, Math.random() < 0.5 ? 2 : 3));
+    const leavers = new Set(order.slice(0, 2)); // two fly off the page; the rest stay on the site
     let raf = 0;
     const t0 = performance.now() + START_MS;
     const tick = (now: number) => {
