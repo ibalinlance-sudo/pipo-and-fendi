@@ -432,7 +432,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           )}
 
           {tab === "responses" && (
-            <Rsvps connected={connected} invites={c.invites} customRoles={c.customRoles} guestList={c.rsvp.mode === "search" ? c.rsvp.guestList ?? [] : undefined}
+            <Rsvps connected={connected} invites={c.invites} onInvites={setInvites} customRoles={c.customRoles} guestList={c.rsvp.mode === "search" ? c.rsvp.guestList ?? [] : undefined}
               onGuestList={(v) => up((d) => { d.rsvp.guestList = v; })} hidden={c.rsvp.hiddenWishes ?? []}
               onToggleHidden={(id) => up((d) => {
                 const h = new Set(d.rsvp.hiddenWishes ?? []);

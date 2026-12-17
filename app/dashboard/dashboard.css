@@ -492,7 +492,7 @@
 .db-rs-n { width: 1%; color: #b3a79b; text-align: right !important; font-variant-numeric: tabular-nums; }
 .db-rs-num { text-align: right !important; font-variant-numeric: tabular-nums; }
 .db-rs-num small { color: #b3a79b; font-size: 11px; }
-.db-rs-name { font-weight: 600; color: var(--db-ink); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.db-rs-name { font-weight: 600; color: var(--db-ink); min-width: 200px; max-width: 300px; }
 .db-rs tr.is-waiting .db-rs-name { font-weight: 500; }
 .db-rs-tag { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: #f3eee6; color: var(--db-soft); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
 .db-rs-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
@@ -709,6 +709,10 @@
 
 /* Entourage lines in the responses */
 .db-rs-tag-ent { background: #efe6f3; color: #6b3f80; }
+.db-rs-nmbtn { display: inline; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted transparent; text-underline-offset: 3px; }
+.db-rs-nmbtn:hover, .db-rs-nmbtn:focus-visible { color: var(--db-brand); text-decoration-color: currentColor; outline: none; }
+.db-rs-tag { display: inline-block; white-space: nowrap; vertical-align: 1px; }
+.db-modal .db-seg .db-seg-wait.on { color: var(--db-soft); }
 .db-rs-via { color: #a0948a; font-size: 11px; font-style: italic; white-space: nowrap; }
 
 /* message + wishes-wall switch together, under the name */

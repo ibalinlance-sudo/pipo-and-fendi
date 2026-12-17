@@ -170,3 +170,47 @@ export function EditGuestDialog({ draft, set, err, onSave, onClose, onRecord, on
     </Modal>
   );
 }
+
+export type InviteDraft = { name: string; status: "approved" | "declined" | "pending" };
+
+/** An Entourage member who answered through their personal invite: rename them or change their reply (saved with the dashboard's Save). */
+export function EditInviteDialog({ draft, set, original, role, err, onSave, onClose, onRecord, onRemove }: {
+  draft: InviteDraft; set: (d: InviteDraft) => void; original: string; role?: string; err: string;
+  onSave: () => void; onClose: () => void; onRecord: () => void; onRemove: () => void;
+}) {
+  const renamed = draft.name.trim().replace(/\s+/g, " ") !== original.trim();
+  return (
+    <Modal title="Edit entourage member" sub={role ? `${role} · personal invite` : "Answers through their personal invite"} onClose={onClose}>
+      <form className="db-modal-form" onSubmit={(e) => { e.preventDefault(); onSave(); }}>
+        <label className="db-field">
+          <span className="db-label">Name</span>
+          <input data-autofocus value={draft.name} onChange={(e) => set({ ...draft, name: e.target.value.slice(0, 120) })} autoComplete="off" />
+          {renamed && <small className="db-hint">Their personal invite link follows the name, so send them the new link after you Save.</small>}
+        </label>
+        <div className="db-field">
+          <span className="db-label">Reply</span>
+          <div className="db-seg" role="radiogroup" aria-label="Reply">
+            {([["approved", "Attending", "yes"], ["declined", "Declined", "no"], ["pending", "No reply", "wait"]] as const).map(([v, label, c]) => (
+              <button key={v} type="button" role="radio" aria-checked={draft.status === v} className={`db-seg-${c} ${draft.status === v ? "on" : ""}`}
+                onClick={() => set({ ...draft, status: v })}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <button type="button" className="db-modal-alt" onClick={onRecord}>
+          <Icon name="plus" size={15} /><span>Record a full reply in the RSVP sheet<small>Adds their pax, phone and message</small></span>
+        </button>
+
+        {err && <p className="db-modal-err" role="alert"><Icon name="alert" size={15} />{err}</p>}
+
+        <div className="db-modal-foot">
+          <div className="db-modal-danger">
+            <button type="button" className="db-modal-link" onClick={onRemove}><Icon name="trash" size={14} />Remove personal invite</button>
+          </div>
+          <button type="button" className="db-btn db-btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="submit" className="db-btn db-btn-primary">Done</button>
+        </div>
+        <p className="db-modal-foot-hint">Changes to personal invites are kept when you press <b>Save</b> in the dashboard.</p>
+      </form>
+    </Modal>
+  );
+}

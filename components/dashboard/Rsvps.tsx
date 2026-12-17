@@ -5,7 +5,7 @@ import { slugify, nameKey, type CustomRole, type GuestEntry, type Invite } from 
 import { slotOf, statusOf } from "@/lib/entourage";
 import { Icon } from "./icons";
 import Seating from "./Seating";
-import ReplyRow, { type GuestOps, type Line, type Row } from "./ReplyRow";
+import ReplyRow, { type GuestOps, type InviteOps, type Line, type Row } from "./ReplyRow";
 import GuestTools from "./GuestList";
 type Filter = "all" | "yes" | "no" | "waiting" | "unseated" | "entourage";
 type Sort = "recent" | "name";
@@ -14,8 +14,8 @@ const REFRESH_MS = 60_000;
 const yesNo = (v: string) => { const t = String(v || "").trim().toLowerCase(); return /^(y|yes|attending|accept)/.test(t) ? "yes" : /^(n|no|not|decline)/.test(t) ? "no" : t; };
 const time = (s: string) => { const t = Date.parse(s); return Number.isNaN(t) ? 0 : t; };
 
-export default function Rsvps({ children, connected, invites = [], customRoles = [], guestList, onGuestList, hidden = [], onToggleHidden, tables = {}, onSetTable, couple = "" }: {
-  children?: React.ReactNode; connected: boolean; invites?: Invite[]; customRoles?: CustomRole[];
+export default function Rsvps({ children, connected, invites = [], onInvites, customRoles = [], guestList, onGuestList, hidden = [], onToggleHidden, tables = {}, onSetTable, couple = "" }: {
+  children?: React.ReactNode; connected: boolean; invites?: Invite[]; onInvites?: (v: Invite[]) => void; customRoles?: CustomRole[];
   guestList?: GuestEntry[]; onGuestList?: (v: GuestEntry[]) => void; hidden?: string[]; onToggleHidden?: (id: string) => void;
   tables?: Record<string, string>; onSetTable?: (key: string, table: string) => void; couple?: string;
 }) {
@@ -28,7 +28,7 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
   const [updated, setUpdated] = useState<Date | null>(null);
   const search = !!guestList;
   const [fresh, setFresh] = useState<Set<string>>(new Set());
-  const [undo, setUndo] = useState<{ list: GuestEntry[]; text: string } | null>(null);
+  const [undo, setUndo] = useState<{ restore: () => void; text: string } | null>(null);
   useEffect(() => { if (!fresh.size) return; const t = setTimeout(() => setFresh(new Set()), 2400); return () => clearTimeout(t); }, [fresh]);
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 7000); return () => clearTimeout(t); }, [undo]);
 
@@ -47,7 +47,32 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
         onGuestList(list.map((x) => (slugify(x.name) === key ? { ...x, name: to } : x)));
         return true;
       },
-      remove: () => { setUndo({ list, text: `Removed ${g.name} from the guest list` }); onGuestList(list.filter((x) => slugify(x.name) !== key)); },
+      remove: () => { setUndo({ restore: () => onGuestList(list), text: `Removed ${g.name} from the guest list` }); onGuestList(list.filter((x) => slugify(x.name) !== key)); },
+    };
+  };
+
+  // the personal invite behind a line (Entourage): rename it or change its reply — saved with the dashboard's Save
+  const inviteOps = (name: string): InviteOps | undefined => {
+    const key = nameKey(name);
+    const idx = invites.findIndex((i) => i.name.trim() && nameKey(i.name) === key);
+    if (idx < 0 || !onInvites) return undefined;
+    const inv = invites[idx];
+    return {
+      status: statusOf(inv), role: inv.role,
+      save: (to, status) => {
+        const k = nameKey(to);
+        if (k !== key && invites.some((x, j) => j !== idx && nameKey(x.name) === k)) return false;
+        const respondedAt = status !== statusOf(inv) ? new Date().toISOString() : inv.respondedAt;
+        onInvites(invites.map((x, j) => (j === idx ? { ...x, name: to, status, respondedAt } : x)));
+        const from = slugify(name), dest = slugify(to), t = tables[from];
+        if (from !== dest && t && !tables[dest]) { onSetTable?.(dest, t); onSetTable?.(from, ""); }
+        return true;
+      },
+      remove: () => {
+        const before = invites;
+        setUndo({ restore: () => onInvites(before), text: `Removed ${inv.name.trim()}’s personal invite` });
+        onInvites(invites.filter((_, j) => j !== idx));
+      },
     };
   };
 
@@ -225,7 +250,7 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
                     <ReplyRow key={`${l.row ?? "w"}-${slugify(l.name)}`} l={l} n={i + 1}
                       table={tables[slugify(l.name)] ?? ""} onTable={(t) => onSetTable?.(slugify(l.name), t)}
                       hidden={hidden.includes(String(l.submittedAt))} onToggleHidden={() => onToggleHidden?.(String(l.submittedAt))}
-                      onSaved={saved} onDeleted={deleted} guest={guestOps(l.name)} fresh={fresh.has(slugify(l.name))} />
+                      onSaved={saved} onDeleted={deleted} guest={guestOps(l.name)} invite={l.entourage ? inviteOps(l.name) : undefined} fresh={fresh.has(slugify(l.name))} />
                   ))}
                 </tbody>
               </table>
@@ -239,7 +264,7 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
       {undo && (
         <div className="gl-undo" role="status">
           <span>{undo.text}</span>
-          <button type="button" onClick={() => { onGuestList?.(undo.list); setUndo(null); }}>Undo</button>
+          <button type="button" onClick={() => { undo.restore(); setUndo(null); }}>Undo</button>
         </div>
       )}
       </Card>

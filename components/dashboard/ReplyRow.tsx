@@ -3,7 +3,7 @@ import { useState } from "react";
 import { slugify } from "@/lib/wedding";
 import { Icon } from "./icons";
 import { clampPax } from "./GuestList";
-import { ConfirmDialog, EditGuestDialog, EditReplyDialog, type ReplyDraft } from "./ReplyDialog";
+import { ConfirmDialog, EditGuestDialog, EditInviteDialog, EditReplyDialog, type InviteDraft, type ReplyDraft } from "./ReplyDialog";
 
 export type Row = { row?: number; submittedAt: string; name: string; attending: string; guests: number; phone?: string; message: string; guestLink: string };
 /** One line of the table: a reply from the sheet, or (search mode) a guest-list name that hasn't replied. */
@@ -14,27 +14,30 @@ const when = (s: string) => time(s) ? new Date(s).toLocaleString("en-US", { mont
 
 /** This line's entry on the RSVP guest list (search mode): edited locally, saved with the dashboard's Save. */
 export type GuestOps = { pax: number; setPax: (n: number) => void; rename: (name: string) => boolean; remove: () => void };
+/** This line's personal invite (Entourage): rename it or change its reply, saved with the dashboard's Save. */
+export type InviteOps = { status: InviteDraft["status"]; role?: string; save: (name: string, status: InviteDraft["status"]) => boolean; remove: () => void };
 
 /**
  * A line of the RSVP Responses table. Edit and delete open dialogs (ReplyDialog).
  * A reply saves straight to the sheet; a guest-list name with no reply yet edits its name and seats (or records a reply).
  */
-export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden, onSaved, onDeleted, guest, fresh }: {
+export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden, onSaved, onDeleted, guest, invite, fresh }: {
   l: Line; n: number; table: string; onTable: (t: string) => void;
-  hidden: boolean; onToggleHidden: () => void; onSaved: (before: Line, after: Row) => void; onDeleted: (l: Line) => void; guest?: GuestOps; fresh?: boolean;
+  hidden: boolean; onToggleHidden: () => void; onSaved: (before: Line, after: Row) => void; onDeleted: (l: Line) => void; guest?: GuestOps; invite?: InviteOps; fresh?: boolean;
 }) {
   const [showMsg, setShowMsg] = useState(false);
   const [edit, setEdit] = useState<ReplyDraft | null>(null);
   const [gEdit, setGEdit] = useState<{ name: string; seats: number } | null>(null);
-  const [ask, setAsk] = useState<"reply" | "guest" | null>(null); // which delete is being confirmed
+  const [iEdit, setIEdit] = useState<InviteDraft | null>(null);
+  const [ask, setAsk] = useState<"reply" | "guest" | "invite" | null>(null); // which delete is being confirmed
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
 
   const attending = l.waiting ? "" : l.attending;
   const needsTable = attending === "yes" && !!l.name && !table.trim();
-  const close = () => { setEdit(null); setGEdit(null); setAsk(null); setErr(""); };
+  const close = () => { setEdit(null); setGEdit(null); setIEdit(null); setAsk(null); setErr(""); };
   const start = () => {
-    setErr(""); setGEdit(null);
+    setErr(""); setGEdit(null); setIEdit(null);
     setEdit({ name: l.name, attending: attending === "no" ? "no" : "yes", guests: Math.max(1, l.guests || l.pax || 1), phone: l.phone ?? "", message: l.message ?? "", seats: guest?.pax ?? 1 });
   };
   const saveGuest = () => {
@@ -45,6 +48,18 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
     guest.setPax(gEdit.seats);
     close();
   };
+  const saveInvite = () => {
+    if (!iEdit || !invite) return;
+    const name = iEdit.name.trim().replace(/\s+/g, " ");
+    if (!name) return setErr("Name is required.");
+    if (!invite.save(name, iEdit.status)) return setErr(`“${name}” already has a personal invite.`);
+    close();
+  };
+  // a sheet-only entourage line (no sheet row, no guest-list entry) edits its invite; a guest-list name with no reply edits that entry
+  const viaInviteOnly = !l.row && !guest && !!l.entourage;
+  const openGuest = () => { if (guest) { setErr(""); setGEdit({ name: l.name, seats: clampPax(guest.pax) }); } };
+  const openInvite = () => { if (invite) { setErr(""); setIEdit({ name: l.name, status: invite.status }); } };
+  const openEditor = !l.row && guest ? openGuest : viaInviteOnly ? (invite ? openInvite : undefined) : start;
   const save = async () => {
     if (!edit) return;
     if (!edit.name.trim()) return setErr("Name is required.");
@@ -84,7 +99,7 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
     } catch (e) { setErr(e instanceof Error ? e.message : "Delete failed"); }
     finally { setSaving(false); }
   };
-  const askDelete = (what: "reply" | "guest") => { setErr(""); setAsk(what); };
+  const askDelete = (what: "reply" | "guest" | "invite") => { setErr(""); setAsk(what); };
   const who = l.name || "this guest";
 
   const dialog = ask === "reply" ? (
@@ -95,11 +110,17 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
     <ConfirmDialog title="Remove from guest list?" confirm="Remove" onConfirm={() => { close(); guest.remove(); }} onClose={() => setAsk(null)}
       body={<><b>{who}</b> will no longer be able to find their name when they RSVP.</>}
       note={l.row ? "Their reply stays in your RSVP sheet. Press Save in the dashboard to keep this change." : "You can undo this right after, and it’s kept when you press Save in the dashboard."} />
+  ) : ask === "invite" && invite ? (
+    <ConfirmDialog title="Remove personal invite?" confirm="Remove" onConfirm={() => { close(); invite.remove(); }} onClose={() => setAsk(null)}
+      body={<><b>{who}</b> will leave the Entourage and their personal invite link will stop working.</>}
+      note="You can undo this right after, and it’s kept when you press Save in the dashboard." />
   ) : edit ? (
     <EditReplyDialog draft={edit} set={setEdit} isNew={!l.row} hasGuest={!!guest} busy={saving} err={err} onSave={save} onClose={close}
       onDelete={l.row ? () => askDelete("reply") : undefined} onRemoveGuest={guest && l.row ? () => askDelete("guest") : undefined} />
   ) : gEdit && guest ? (
     <EditGuestDialog draft={gEdit} set={(d) => { setGEdit(d); setErr(""); }} err={err} onSave={saveGuest} onClose={close} onRecord={start} onRemove={() => askDelete("guest")} />
+  ) : iEdit && invite ? (
+    <EditInviteDialog draft={iEdit} set={(d) => { setIEdit(d); setErr(""); }} original={l.name} role={invite.role} err={err} onSave={saveInvite} onClose={close} onRecord={start} onRemove={() => askDelete("invite")} />
   ) : null;
 
   return (
@@ -107,7 +128,9 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
     <tr className={`${l.waiting ? "is-waiting" : ""} ${needsTable ? "needs-seat" : ""} ${fresh ? "is-new" : ""}`}>
       <td className="db-rs-n">{n}</td>
       <td className="db-rs-name" title={[l.guestLink && `Personal invite: ${l.guestLink}`, l.row && `Sheet row ${l.row}`].filter(Boolean).join(" · ")}>
-        <span className="db-rs-nm">{l.name || <em>(no name)</em>}</span>
+        {openEditor ? (
+          <button type="button" className="db-rs-nm db-rs-nmbtn" onClick={openEditor} title="Edit">{l.name || <em>(no name)</em>}</button>
+        ) : <span className="db-rs-nm">{l.name || <em>(no name)</em>}</span>}
         {l.entourage ? <span className="db-rs-tag db-rs-tag-ent" title="Entourage: answers through their personal invite link">entourage</span>
           : (l.guestLink || l.viaInvite) && <span className="db-rs-tag" title={l.viaInvite ? "Answered their personal invite" : undefined}>invite</span>}
         {!!l.message?.trim() && (
@@ -142,8 +165,17 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
       </td>
       <td className={`db-rs-date ${time(l.submittedAt) ? "" : "is-empty"}`}>{when(l.submittedAt)}</td>
       <td className="db-rs-act">
-        {!l.row && !guest && l.entourage ? (
-          <small className="db-rs-via" title="Entourage members answer through their personal invite (Personal Invites tab)">via invite</small>
+        {viaInviteOnly ? (
+          invite ? (
+            <>
+              <button type="button" className="db-rs-icon" onClick={openInvite} title="Edit name or reply (personal invite)" aria-label={`Edit ${l.name}`}>
+                <Icon name="edit" size={15} />
+              </button>
+              <button type="button" className="db-rs-icon db-rs-del" onClick={() => askDelete("invite")} title="Remove this personal invite" aria-label={`Remove ${l.name}’s invite`}>
+                <Icon name="trash" size={15} />
+              </button>
+            </>
+          ) : <small className="db-rs-via" title="Entourage members answer through their personal invite (Personal Invites tab)">via invite</small>
         ) : l.row || !guest ? (
           <>
             <button type="button" className="db-rs-icon" onClick={start} title={l.row ? "Edit this reply" : "Record a reply for this guest"} aria-label={`Edit ${l.name}`}>
@@ -157,7 +189,7 @@ export default function ReplyRow({ l, n, table, onTable, hidden, onToggleHidden,
           </>
         ) : (
           <>
-            <button type="button" className="db-rs-icon" onClick={() => { setErr(""); setGEdit({ name: l.name, seats: clampPax(guest.pax) }); }} title="Edit name or seats" aria-label={`Edit ${l.name}`}>
+            <button type="button" className="db-rs-icon" onClick={openGuest} title="Edit name or seats" aria-label={`Edit ${l.name}`}>
               <Icon name="edit" size={15} />
             </button>
             <button type="button" className="db-rs-icon db-rs-del" onClick={() => askDelete("guest")} title="Remove from the guest list" aria-label={`Remove ${l.name}`}>
