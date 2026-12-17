@@ -26,10 +26,10 @@ export const defaultWedding = {
   meta: {
     title: "Pipo & Fendi · February 21, 2027 · Wedding Invitation",
     description: "Together with their families, Pipo & Fendi joyfully invite you to celebrate their wedding on Sunday, February 21, 2027 — ceremony at 3:30 PM and reception to follow at Sefriya Farm and Orchard (Grand Pavilion and Garden), Alitagtag, Batangas. Open your invitation and kindly RSVP.",
-    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (og/LinkPreview.png)
-    image: "/og/LinkPreview.png",
-    imageWidth: 1733, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
-    imageHeight: 907,
+    // link preview shown in Messenger, Viber, WhatsApp, iMessage… (from og/newLinkPreview.png; a new file name makes apps fetch it fresh)
+    image: "/og/pipo-fendi-preview.jpg",
+    imageWidth: 1200, // the real size of the picture above, sent with the preview so apps can lay it out before loading it
+    imageHeight: 628,
   },
 
   // Background music (loops after the envelope opens)
