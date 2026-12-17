@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { weddingParts, googleCalendarUrl, downloadIcs, weekdayOf } from "@/lib/date";
+import { weddingParts, googleCalendarUrl, outlookCalendarUrl, downloadIcs, ICS_URL, weekdayOf } from "@/lib/date";
 import Photo from "./Photo";
 import { useWedding } from "./WeddingProvider";
 import { IconCalendar } from "./Icons";
@@ -9,6 +9,12 @@ import { defaultWedding } from "@/lib/wedding";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["S", "M", "T", "W", "T", "F", "S"];
 const SLIDE_MS = 5500;
+
+// Phones and tablets (iPadOS reports itself as a Mac, so count touch points too).
+const isMobile = () =>
+  /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Browsers inside Messenger, Facebook, Instagram, LINE, WeChat, TikTok… cannot hand a file to Calendar.
+const isInApp = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
 
 export default function SaveTheDate() {
   const wedding = useWedding();
@@ -32,6 +38,9 @@ export default function SaveTheDate() {
   const customM = sdM && sdM !== defaultWedding.photos.slots.savedate.m ? sdM : undefined;
   const slides = [customM, ...(wedding.photos.savedateSlides ?? []).filter((s) => s !== customM)].filter(Boolean) as string[];
   const [slide, setSlide] = useState(0);
+  // set after mount, so the server render and the first client render agree
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(isInApp()), []);
   useEffect(() => {
     if (slides.length < 2) return;
     const id = setInterval(() => setSlide((i) => (i + 1) % slides.length), SLIDE_MS);
@@ -88,8 +97,20 @@ export default function SaveTheDate() {
 
           <div className="sd-actions">
             <a className="sd-btn" href={googleCalendarUrl(wedding)} target="_blank" rel="noopener noreferrer"><IconCalendar /> Google</a>
-            <button className="sd-btn" onClick={() => downloadIcs(wedding)}><IconCalendar /> Apple / Outlook</button>
+            {/* Apple: phones open the real .ics address (iOS shows "Add to Calendar", Android hands it to the calendar
+                app); computers keep saving the file from the page */}
+            <a className="sd-btn" href={ICS_URL} type="text/calendar"
+              onClick={(e) => { if (!isMobile()) { e.preventDefault(); downloadIcs(wedding); } }}>
+              <IconCalendar /> Apple
+            </a>
+            {/* Outlook: phones open Outlook's own "add event" page (Outlook mobile cannot import a downloaded file);
+                computers get the .ics file, which opens in Outlook as before */}
+            <a className="sd-btn" href={outlookCalendarUrl(wedding)} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => { if (!isMobile()) { e.preventDefault(); downloadIcs(wedding); } }}>
+              <IconCalendar /> Outlook
+            </a>
           </div>
+          {inApp && <p className="sd-cal-tip">Opened from Messenger or another app? For Apple Calendar, tap ⋯ and choose <b>Open in browser</b> first.</p>}
         </div>
       </div>
     </section>

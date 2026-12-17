@@ -5,6 +5,29 @@ import { QR, VenueSlides } from "./Venues";
 import Photo from "./Photo";
 import type { Hotel } from "@/lib/wedding";
 
+// "0960 565 6308" → "+639605656308" (Philippine mobile numbers); other numbers keep their digits and a leading +
+function telHref(phone: string) {
+  const d = phone.replace(/[^\d+]/g, "");
+  return `tel:${/^0\d{10}$/.test(d) ? "+63" + d.slice(1) : d}`;
+}
+
+// the hotel's discount code: tap to copy (falls back to selecting the text where the clipboard is blocked)
+function BookingCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 2200); }
+    catch { const r = document.createRange(); if (ref.current) { r.selectNodeContents(ref.current); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); } }
+  };
+  return (
+    <button type="button" className="stay-code" onClick={copy} aria-label={`Booking code ${code}. Tap to copy.`}>
+      <span className="stay-code-label">Exclusive booking code</span>
+      <b ref={ref}>{code}</b>
+      <span className="stay-code-hint" aria-live="polite">{copied ? "Copied ✓" : "Tap to copy"}</span>
+    </button>
+  );
+}
+
 function HotelCard({ h, i }: { h: Hotel; i: number }) {
   const images = (h.images ?? []).filter(Boolean);
   return (
@@ -24,6 +47,13 @@ function HotelCard({ h, i }: { h: Hotel; i: number }) {
         <h3 className="venue-name">{h.name}</h3>
         {h.address && <p className="venue-addr">{h.address}</p>}
         {h.note && <p className="stay-note">{h.note}</p>}
+        {h.bookingCode && <BookingCode code={h.bookingCode} />}
+        {h.phone && (
+          <p className="stay-call">
+            Room reservations{h.phoneLabel ? ` · ${h.phoneLabel}` : ""}
+            <a href={telHref(h.phone)}>{h.phone}</a>
+          </p>
+        )}
         {h.mapUrl && (
           <div className="venue-map">
             <QR value={h.mapUrl} label={`QR code: directions to ${h.name}`} />
@@ -33,7 +63,10 @@ function HotelCard({ h, i }: { h: Hotel; i: number }) {
                 <span>Get Directions</span>
                 <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </a>
-              <p className="venue-via">opens in Google Maps</p>
+              <p className="venue-via">
+                opens in Google Maps
+                {h.wazeUrl && <> · or <a href={h.wazeUrl} target="_blank" rel="noopener noreferrer">open in Waze</a></>}
+              </p>
             </div>
           </div>
         )}
@@ -98,7 +131,7 @@ export default function WhereToStay() {
   const hotels = (a?.hotels ?? []).filter((h) => !h.hidden && h.name);
   if (!hotels.length) return null;
   return (
-    <section id="where-to-stay" className="sec-cream">
+    <section id="where-to-stay" className="stay-sec">
       <div className={`dress-hero ${banner.m || banner.d ? "" : "no-photo"}`}>
         <div className="bg-photo"><Photo name="stay" alt="" /></div>
         <div className="shade" />

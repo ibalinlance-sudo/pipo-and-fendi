@@ -2,7 +2,7 @@
 // Love story: a timeline of chapters (when · title · text · photo), edited in the dashboard's Love Story tab.
 // Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
 // into view. Only the card moves; its photo and words stay still inside it.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useWedding } from "./WeddingProvider";
 import { photoSide } from "@/lib/wedding";
@@ -60,19 +60,7 @@ export default function LoveStory() {
           {chapters.map((c, i) => (
             <li key={i} className="story-slot">
              <div className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""}`}>
-              {c.image && (
-                <figure className="story-photo">
-                  <span className="story-shot">
-                    {/* Library photos are 2000×3000 originals but show at ≤340px: serve a resized copy so it
-                        downloads and decodes fast. Fetch early (eager, low priority) so it is ready before the card
-                        swings in. Uploaded/remote photos pass through untouched. */}
-                    {/* the whole photo at its own shape (portrait or landscape), never cropped */}
-                    <Image src={c.image} alt={c.title} width={0} height={0} sizes="(max-width: 759px) 46vw, 340px" quality={78}
-                      style={{ width: "100%", height: "auto" }}
-                      loading="eager" fetchPriority="low" unoptimized={!c.image.startsWith("/")} />
-                  </span>
-                </figure>
-              )}
+              {c.image && <StoryShots title={c.title} srcs={[c.image, ...(c.images ?? []).filter(Boolean)]} />}
               <div className="story-text">
                 {c.when && <p className="story-when">{c.when}</p>}
                 {c.title && <h3 className="story-title">{c.title}</h3>}
@@ -84,5 +72,37 @@ export default function LoveStory() {
         </ol>
       </div>
     </section>
+  );
+}
+
+/** A chapter's photo frame: always portrait (4:5). Each photo fits whole inside it; a landscape photo gets soft
+ *  blush-and-cream bands above and below. With several photos it turns through them on its own (a slow crossfade,
+ *  paused while off screen) and a tap shows the next one. Library photos are served resized (they show at ≤340px); uploaded/remote ones pass through. */
+function StoryShots({ srcs, title }: { srcs: string[]; title: string }) {
+  const [at, setAt] = useState(0);
+  const frame = useRef<HTMLElement>(null);
+  const many = srcs.length > 1;
+  useEffect(() => {
+    if (!many || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let visible = false;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    if (frame.current) io.observe(frame.current);
+    const t = setInterval(() => { if (visible && !document.hidden) setAt((a) => (a + 1) % srcs.length); }, 3800);
+    return () => { clearInterval(t); io.disconnect(); };
+  }, [many, srcs.length]);
+  const img = (src: string, i: number) => (
+    <Image key={src + i} src={src} alt={i === 0 ? title : ""} width={0} height={0} sizes="(max-width: 759px) 46vw, 340px" quality={78}
+      className={`story-slide ${i === at ? "is-on" : ""}`}
+      loading="eager" fetchPriority="low" unoptimized={!src.startsWith("/")} />
+  );
+  if (!many) return <figure className="story-photo"><span className="story-shot">{img(srcs[0], 0)}</span></figure>;
+  return (
+    <figure ref={frame} className="story-photo is-many">
+      <button type="button" className="story-shot" onClick={() => setAt((a) => (a + 1) % srcs.length)}
+        aria-label={`${title}: show the next photo (${at + 1} of ${srcs.length})`}>
+        {srcs.map(img)}
+      </button>
+      <span className="story-dots" aria-hidden>{srcs.map((_, i) => <i key={i} className={i === at ? "is-on" : ""} />)}</span>
+    </figure>
   );
 }

@@ -144,8 +144,9 @@ export default function SnapShare() {
   const num = (p: string) => (parts.length > 1 ? ["I", "II", "III"][parts.indexOf(p)] : "");
   if (!parts.length) return null;
 
-  const prints = [0, 1, 2, 3, 4, 5].map((i) => wedding.photos.collage?.[i] ?? `/images/c${i + 1}.webp`);
-  const caps = ["say cheese", "", "us, always", "", "♡", ""];
+  // all twelve opening-collage prints, scattered around the card (polaroids carry a handwritten caption)
+  const prints = Array.from({ length: 12 }, (_, i) => wedding.photos.collage?.[i] ?? `/images/c${i + 1}.webp`);
+  const caps = ["say cheese", "", "us, always", "", "♡", "", "", "forever", "", "you & me", "", ""];
 
   return (
     <section id="snap-share" className="snap">

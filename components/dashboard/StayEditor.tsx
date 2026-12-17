@@ -34,7 +34,10 @@ export default function StayEditor({ c, up, connected }: { c: Wedding; up: Up; c
           titleOf={(it) => it.name} subOf={(it) => (it.hidden ? "hidden" : it.address)}
           fields={[
             { key: "name", label: "Hotel name" }, { key: "address", label: "Address / area" },
-            { key: "mapUrl", label: "Google Maps link", wide: true }, { key: "note", label: "Short description", type: "area" },
+            { key: "mapUrl", label: "Google Maps link", wide: true }, { key: "wazeUrl", label: "Waze link (optional)", wide: true },
+            { key: "note", label: "Short description", type: "area" },
+            { key: "bookingCode", label: "Booking / discount code (optional)" }, { key: "phone", label: "Phone for room bookings (optional)" },
+            { key: "phoneLabel", label: "Whose phone, e.g. the hotel's name (optional)" },
           ]}
           extra={(it, i) => (
             <>

@@ -125,7 +125,7 @@ export default function Entourage() {
   const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
   return (
-    <section id="entourage" className="sec-dark">
+    <section id="entourage" className="sec-dark ent-sec">
       <div className="ent-hero">
         <div className="bg-photo kenburns"><Photo name="entourage" alt="" /></div>
         <div className="shade" />

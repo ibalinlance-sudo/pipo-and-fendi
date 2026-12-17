@@ -2,9 +2,9 @@
 // Wedding playlist: favourite songs from YouTube. While a track plays, the background song steps aside
 // ("wedding:music-hold"); when the guest pauses or stops, or the list ends, it carries on ("wedding:music-release").
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useWedding } from "./WeddingProvider";
+import { useWedding, usePhotoSlot } from "./WeddingProvider";
+import Photo from "./Photo";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
-import SectionDeco from "./SectionDeco";
 
 type YTPlayer = {
   loadVideoById: (id: string) => void; playVideo: () => void; pauseVideo: () => void; stopVideo: () => void;
@@ -43,6 +43,7 @@ export default function Playlist() {
   const curRef = useRef<number | null>(null);
   const n = songs.length;
 
+  const banner = usePhotoSlot("playlist");
   const songsRef = useRef(songs);
   songsRef.current = songs;
 
@@ -103,15 +104,19 @@ export default function Playlist() {
   const pct = time.d ? Math.min(100, (time.t / time.d) * 100) : 0;
 
   return (
-    <section id="playlist" className="section sec-cream pl has-deco">
-      <SectionDeco spots={["tl", "br"]} frame={false} />
-      <div className="container">
-        <header className="sec-head reveal">
+    <section id="playlist" className="pl">
+      {/* photo at the top fading into the burgundy, the heading over its foot (like the other sections' banners) */}
+      <div className={`pl-hero ${banner.m || banner.d ? "" : "no-photo"}`}>
+        <div className="bg-photo"><Photo name="playlist" alt="" /></div>
+        <div className="shade" />
+        <header className="sec-head inner reveal">
           <p className="eyebrow">Our Wedding Playlist</p>
           <h2 className="title">Songs of <em>Us</em></h2>
           <div className="rule" />
-          {wedding.playlist?.intro && <p className="pl-intro">{wedding.playlist.intro}</p>}
         </header>
+      </div>
+      <div className="section container pl-body">
+        {wedding.playlist?.intro && <p className="pl-intro reveal">{wedding.playlist.intro}</p>}
 
         <div className="pl-box reveal d1">
           {/* now playing: the YouTube player (shown while a song is chosen) */}
@@ -144,6 +149,10 @@ export default function Playlist() {
             )}
           </div>
 
+          <div className="pl-head">
+            <span className="pl-head-count"><svg viewBox="0 0 24 24" aria-hidden><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>{n} {n === 1 ? "song" : "songs"}</span>
+            <span className="pl-head-hint">Tap a song to play</span>
+          </div>
           <ol className="pl-list">
             {songs.map((s, i) => {
               const on = cur === i;

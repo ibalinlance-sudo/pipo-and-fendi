@@ -232,6 +232,7 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                     <Text label="Address / area" value={c[k].address} onChange={(v) => up((d) => { d[k].address = v; })} />
                     <Text label="Time" value={c[k].time} onChange={(v) => up((d) => { d[k].time = v; })} />
                     <Text label="Google Maps link" value={c[k].mapUrl} onChange={(v) => up((d) => { d[k].mapUrl = v; })} />
+                    <Text label="Waze link" value={c[k].wazeUrl ?? ""} onChange={(v) => up((d) => { d[k].wazeUrl = v; })} />
                   </Grid>
                   <PhotoGrid label="Venue photos (slideshow)" items={c[k].images ?? []} enabled={connected} prefer="landscape"
                     onChange={(v) => up((d) => { d[k].images = v; })} hint="Landscape photos work best. They wipe in one after another." />

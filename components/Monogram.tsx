@@ -2,7 +2,7 @@
 import { useWedding } from "./WeddingProvider";
 
 // Renders /public/monogram/monogram-web.png as a CSS mask so it takes the surrounding text color.
-// `full`: the monogram as drawn (burgundy F, moss-green P and the pink blossom sprig) instead of one colour.
+// `full`: the monogram as drawn (olive-green script) instead of one colour.
 export default function Monogram({ className = "", full = false }: { className?: string; full?: boolean }) {
   const wedding = useWedding();
   const [a, b] = wedding.monogram;

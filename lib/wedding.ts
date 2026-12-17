@@ -11,7 +11,7 @@ export const defaultWedding = {
   groomFull: "Edward Philip I. Villanueva",
   brideFull: "Fendi EJ R. Bautista",
   monogram: ["F", "P"] as [string, string],
-  monogramImage: "/monogram/monogram-web.png", // the FP monogram (burgundy F, moss-green P, pink blossom sprig); used as a CSS mask, or as is
+  monogramImage: "/monogram/monogram-web.png", // the FP monogram (interlaced script letters in olive green); used as a CSS mask, or as is
   // the couple's names as lettering (loader, envelope card, hero); "" = typed names instead
   nameImage: "/monogram/couple-name.webp",
   // white lettering for the dark loading screen and the hero photo; "" = nameImage
@@ -43,8 +43,9 @@ export const defaultWedding = {
     address: "Grand Pavilion and Garden · Alitagtag, Batangas",
     time: "3:30 PM",
     image: "ceremony",
-    images: ["/images/details/venue-1.webp", "/images/details/venue-2.webp", "/images/details/venue-3.webp", "/images/details/venue-4.webp"] as string[],
-    mapUrl: "https://maps.app.goo.gl/E41WNSn7ELBDwD3x5",
+    images: ["/images/details/venue-sefriya-grand.webp"] as string[], // Sefriya Grand: fountain and estate at golden hour
+    mapUrl: "https://maps.app.goo.gl/YnXjA8GpaSHTnccU9",
+    wazeUrl: "https://waze.com/ul/hwdqnczpzs", // "" = no Waze button
   },
   reception: {
     label: "Reception",
@@ -53,7 +54,8 @@ export const defaultWedding = {
     time: "6:00 PM",
     image: "reception",
     images: [] as string[],
-    mapUrl: "https://maps.app.goo.gl/E41WNSn7ELBDwD3x5",
+    mapUrl: "https://maps.app.goo.gl/YnXjA8GpaSHTnccU9",
+    wazeUrl: "https://waze.com/ul/hwdqnczpzs",
   },
 
   // Save the Date film (YouTube), shown right after the calendar. Paste any YouTube link in the dashboard.
@@ -71,16 +73,18 @@ export const defaultWedding = {
     title: "Two Hearts, One Story",
     intro: "“Love is patient, love is kind… It always protects, always trusts, always hopes, always perseveres.” — 1 Corinthians 13:4, 7",
     chapters: [
-      { when: "The beginning", title: "Two Paths", image: "/images/portrait/couples%20(5).webp",
-        text: "Two busy lives, two ordinary paths — each one quietly leading toward the other long before either of them knew it." },
-      { when: "Getting to know you", title: "Endless Conversations", image: "/images/portrait/couples%20(7).webp",
-        text: "Long talks over good food, laughter that made the hours disappear, and the comfort of finding someone who simply understands. Somewhere between the stories and the smiles, a friendship became something more." },
-      { when: "Growing together", title: "Through Every Season", image: "/images/portrait/couples%20(10).webp",
-        text: "Through busy days and quiet ones, they learned to pray together, to listen, and to choose each other again and again — building on a foundation that lasts." },
-      { when: "The question", title: "Forever Starts with Yes", image: "/images/portrait/couples%20(4).webp",
-        text: "One unforgettable moment, one ring and one heartfelt question. Pipo asked Fendi to spend the rest of her life with him — and she said yes." },
-      { when: "February 21, 2027", title: "Pipo, Finally Fendi One", image: "/images/portrait/couples%20(2).webp",
-        text: "“So they are no longer two, but one.” — Matthew 19:6. On February 21, 2027, before God, our families and our dearest friends, we will say “I do” in the gardens of Sefriya Farm and Orchard — and we would love for you to be there." },
+      { when: "Our first date · Valentine’s Day", title: "Where It All Began", image: "/images/loveStory/our-first-date-valentines-day.webp",
+        text: "Of all the days to have a first date, ours fell on Valentine’s Day. A bouquet of roses, a few nervous smiles and a conversation that never seemed to run out — by the end of the night, we both quietly hoped there would be a second." },
+      { when: "Getting to know you", title: "Endless Conversations", image: "/images/loveStory/getting-to-know-you.webp",
+        images: ["/images/loveStory/getting-to-know-you2.webp", "/images/loveStory/getting-to-know-you3.webp", "/images/loveStory/getting-to-know-you4.webp"],
+        text: "Theme-park rides and gym sessions, late-night walks by the water and long days in our white coats — somewhere between the adventures and the ordinary days, a friendship became something more, and we found in each other a best friend and a home." },
+      { when: "The question", title: "Forever Starts with Yes", image: "/images/loveStory/the-question.webp",
+        images: ["/images/loveStory/the-question2.webp", "/images/loveStory/the-question3.webp"],
+        text: "In a little white gazebo surrounded by flowers, Pipo went down on one knee with a ring and one heartfelt question. Fendi said yes — through happy tears and the biggest smile." },
+      { when: "Pamamanhikan", title: "Two Families, One Blessing", image: "/images/loveStory/pamamanhikan.webp",
+        text: "Keeping a cherished Filipino tradition, Pipo and his family came to formally ask for Fendi’s hand. Over a shared meal, laughter and heartfelt words, our two families gave their blessing — and began to feel like one." },
+      { when: "February 21, 2027", title: "Pipo, Finally Fendi One", image: "/images/loveStory/pipo-finally-fendi-one.webp",
+        text: "“So they are no longer two, but one.” — Matthew 19:6. On February 21, 2027, surrounded by our families and our dearest friends, we will exchange our vows in an intimate civil ceremony in the gardens of Sefriya Farm and Orchard — and we would love for you to be there." },
     ] as StoryChapter[],
   },
 
@@ -88,8 +92,8 @@ export const defaultWedding = {
   schedule: [
     { time: "3:30 PM", label: "Ceremony", place: "Sefriya Farm and Orchard · Garden", note: "The processional starts promptly at 3:30 PM — kindly arrive early" },
     { time: "5:00 PM", label: "Cocktails", place: "Sefriya Farm and Orchard" },
-    { time: "6:00 PM", label: "Dinner", place: "Grand Pavilion" },
-    { time: "9:00 PM", label: "Afterparty", place: "Grand Pavilion", icon: "dance" },
+    { time: "6:00 PM", label: "Reception and Dinner", place: "Grand Pavilion" },
+    { time: "8:30 PM", label: "Afterparty", place: "Grand Pavilion", icon: "dance" },
   ] as { time: string; label: string; place?: string; note?: string; icon?: string }[], // place = location; icon: picked from the label (lib/timeline.ts), or name one
 
   // Where to Stay: recommended hotels for out-of-town guests (the section hides itself when the list is empty)
@@ -97,45 +101,19 @@ export const defaultWedding = {
     eyebrow: "For Our Out-of-Town Guests",
     title: "Where to Stay",
     intro:
-      "Travelling from afar to celebrate with us? We are so grateful — and we want you to rest well. Here are a few places in nearby Lipa City, about 30–40 minutes’ drive from Sefriya Farm in Alitagtag, that we happily recommend.",
-    note: "Rooms may fill up around our wedding date, so we suggest booking early. Please allow for traffic on the drive to Alitagtag — the processional starts at exactly 3:30 PM. If you need any help planning your stay, don’t hesitate to message us.",
-    // photos: the hotels' own listing photos (provided by the properties via Agoda), credited on each card (public/images/stay)
+      "Travelling from afar to celebrate with us? We are so grateful — and we want you to rest well. The Grand Hotel is right at Sefriya Farm and Orchard, just steps away from our celebration.",
+    note: "If you need any help planning your stay, don’t hesitate to message us.",
     hotels: [
       {
-        name: "The Suites at Mount Malarayat",
-        address: "Mount Malarayat Golf & Country Club, Brgy. Dagatan, Lipa City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Suites+at+Mount+Malarayat+Lipa+City",
-        note: "A quiet stay inside the golf and country club estate, with a large pool, tennis court and spa — lovely for families making a weekend of it.",
-        images: ["/images/stay/malarayat.webp"],
-        credit: "The Suites at Mount Malarayat via Agoda",
-        creditUrl: "https://www.agoda.com/",
-      },
-      {
-        name: "Solano Hotel & Resort at Casa Ysabel",
-        address: "Casa Ysabel, G. A. Solis Street, Poblacion, Lipa City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Solano+Hotel+and+Resort+Casa+Ysabel+Lipa+City",
-        note: "Filipino-Spanish charm beside the Lipa Cathedral, in the heart of the city — with a garden courtyard, an outdoor pool and a coffee shop.",
-        images: ["/images/stay/casa-ysabel.webp"],
-        credit: "Solano Hotel & Resort at Casa Ysabel via Agoda",
-        creditUrl: "https://www.agoda.com/",
-      },
-      {
-        name: "Hotel 1925",
-        address: "Lamar, Pilahan Street, Brgy. Sabang, Lipa City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=Hotel+1925+Lipa+City",
-        note: "A boutique hotel in a restored warehouse, full of old-world character: machuca tiles, a grand staircase, 16 suites and two restaurants.",
-        images: ["/images/stay/hotel-1925.webp"],
-        credit: "Hotel 1925 via Agoda",
-        creditUrl: "https://www.agoda.com/",
-      },
-      {
-        name: "AMALFI718 Hotel",
-        address: "Km 84, President Jose P. Laurel Highway, Brgy. Sabang, Lipa City",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=AMALFI718+Hotel+Lipa+City",
-        note: "A boutique hotel right across from SM City Lipa, with an outdoor pool, a restaurant and a lounge — easy for shopping and dining nearby.",
-        images: ["/images/stay/amalfi718.webp"],
-        credit: "AMALFI718 Hotel via Agoda",
-        creditUrl: "https://www.agoda.com/",
+        name: "Grand Hotel at Sefriya Farm and Orchard",
+        address: "Sefriya Grand · Alitagtag, Batangas",
+        mapUrl: "https://maps.app.goo.gl/YnXjA8GpaSHTnccU9",
+        wazeUrl: "https://waze.com/ul/hwdqnczpzs",
+        note: "We would be delighted to have you stay here for your convenience. Use our exclusive booking code when making your reservation for a special discount. We recommend booking early, as room availability may be limited.",
+        bookingCode: "BAUTISTA-VILLANUEVA-02212027",
+        phone: "0960 565 6308",
+        phoneLabel: "Sefriya Grand Hotel",
+        images: ["/images/stay/sefriya-grand-hotel.webp"],
       },
     ] as Hotel[],
   },
@@ -306,13 +284,13 @@ export const defaultWedding = {
   crew: [] as CrewGroup[],
 
   invitation:
-    "We invite you to join us as we receive the blessing of God on our marriage and share the joy of this beautiful beginning of our life together.",
+    "We invite you to join us as we exchange our vows in an intimate civil ceremony, surrounded by the people we love most, and share the joy of this beautiful beginning of our life together.",
 
   rsvp: {
-    deadline: "January 3, 2027",
+    deadline: "January 18, 2027",
     // "A note on guests"
     message:
-      "Our wedding is strictly by invitation only, and our venue has limited capacity. Please refer to your invitation for the number of seats reserved for you — bringing a plus one is highly discouraged, and unregistered guests will not have a seat allocation. Kindly confirm your attendance through this website on or before January 3, 2027 (Sunday).",
+      "Our wedding is strictly by invitation only, and our venue has limited capacity. Please refer to your invitation for the number of seats reserved for you — bringing a plus one is highly discouraged, and unregistered guests will not have a seat allocation. Kindly confirm your attendance through this website on or before January 18, 2027 (Monday).",
     maxGuests: 1,
     // "input": guests type their own name. "search": guests find their name in the guest list
     // (lib/guests.ts, or the list saved in the dashboard) and confirm pax, phone number and message. The list never reaches the browser.
@@ -343,7 +321,7 @@ export const defaultWedding = {
       { title: "When is the wedding?", text: "Our wedding will be held on February 21, 2027 (Sunday)." },
       { title: "What time should I arrive for the ceremony?", text: "Our ceremony will begin promptly at 3:30 PM. We kindly ask guests to arrive on time, to allow our coordinators to organize and brief the entourage and guests. Please consider traffic and travel time, as roads around the area are busy." },
       { title: "Where will the ceremony and reception take place?", text: "Sefriya Farm and Orchard (Grand Pavilion and Garden), Alitagtag, Batangas." },
-      { title: "How do I RSVP?", text: "Please RSVP using the guest list on this invitation: search for your name and confirm your attendance. Please respond by January 3, 2027 (Sunday). If you have questions, please contact our coordinator, Chalebrations Events, at 0917 524 3259." },
+      { title: "How do I RSVP?", text: "Please RSVP using the guest list on this invitation: search for your name and confirm your attendance. Please respond by January 18, 2027 (Monday). If you have questions, please contact our coordinator, Chalebrations Events, at 0917 524 3259." },
       { title: "Do we really need to RSVP? We already said “Yes” to the couple.", text: "Yes, please. We will be needing your formal RSVP to consolidate guest details and finalize the headcount for catering and seating purposes." },
       { title: "Can I sit anywhere at the reception?", text: "Please don’t. It took us a lot of effort and discussion to finish the seating arrangement, which is planned for everyone’s convenience and preference." },
       { title: "Can I bring a “Plus One” to the event?", text: "As much as we would love to accommodate all our friends and family, we have a limited number of guests. Please understand that this event is strictly by invitation only." },
@@ -453,7 +431,7 @@ export const defaultWedding = {
     captions: ["first chapter", "", "you & me", "", "forever", "", "us, always", "", "", "♡", "", "02 · 21 · 27"] as string[],
     bouquet: "/decoration/envelope-flower.webp", // transparent image over an envelope corner; "" = none (see BOUQUETS in lib/opening.ts)
     bouquetSide: "left" as "left" | "right",
-    seal: "/monogram/seal.webp", // burgundy & gold FP wax seal (cracks in two on opening); "" = the drawn seal stamped with monogram-web.png
+    seal: "/monogram/seal.webp", // crimson FP wax seal with the script monogram (cracks in two on opening); "" = the drawn seal stamped with monogram-web.png
     dust: true, // floating golden specks
     colors: {} as Record<string, string>, // envelope / liner / seal colours, see lib/opening.ts ({} = original)
   },
@@ -466,16 +444,18 @@ export const defaultWedding = {
       savedate: { m: "/images/savedate-m.webp", d: "/images/savedate-d.webp" },
       ceremony: { d: "/images/ceremony-d.webp" },
       reception: { d: "/images/reception-d.webp" },
-      stay: { m: "/images/portrait/couples%20(6).webp", d: "/images/landscape/couples%20(3).webp" },
+      schedule: { d: "/images/landscape/couples%20(6).webp" }, // Order of the Day banner
+      playlist: { m: "/images/portrait/couples%20(45).webp" }, // Wedding Playlist banner
+      stay: { d: "/images/landscape/couples%20(8).webp" }, // landscape on phones too
       dresscode: { m: "/images/dresscode-m.webp", d: "/images/dresscode-d.webp" },
-      entourage: { m: "/images/entourage-m.webp", d: "/images/entourage-d.webp" },
+      entourage: { d: "/images/landscape/couples%20(6).webp" }, // landscape on phones too
       rsvp: { m: "/images/rsvp-m.webp", d: "/images/rsvp-d.webp" },
       thanks: { m: "/images/thanks-m.webp", d: "/images/thanks-d.webp" },
       card: { d: "/images/card-d.webp" },
       // photos fanned out of the envelope, either side of the card (opening screen)
-      envLeft: { m: "/images/portrait/couples%20(6).webp" },
-      envRight: { m: "/images/portrait/couples%20(9).webp" },
-      envCenter: { m: "/images/portrait/couples%20(1).webp" },
+      envLeft: { m: "/images/portrait/couples%20(15).webp" },
+      envRight: { m: "/images/portrait/couples%20(8).webp" },
+      envCenter: { m: "/images/portrait/couples%20(3).webp" },
     } as Record<PhotoSlotKey, PhotoSlot>,
     // Save the Date top photo on phones: crossfades through these portrait photos (empty = use the slot above)
     savedateSlides: [
@@ -502,12 +482,16 @@ export const defaultWedding = {
 
 export type PhotoSlot = { m?: string; d?: string };
 /** A recommended place to stay (Where to Stay section). credit/creditUrl: photo attribution, shown on the card. */
-export type Hotel = { name: string; address: string; mapUrl: string; note?: string; images: string[]; credit?: string; creditUrl?: string; hidden?: boolean };
+export type Hotel = {
+  name: string; address: string; mapUrl: string; note?: string; images: string[]; credit?: string; creditUrl?: string; hidden?: boolean;
+  wazeUrl?: string; bookingCode?: string; phone?: string; phoneLabel?: string; // booking code: tap to copy; phone: tap to call
+};
 /** A place worth visiting near the venues (Explore section). credit/creditUrl: photo attribution, shown on the card. */
 export type Spot = { name: string; kind?: string; distance?: string; address?: string; note?: string; images: string[]; mapUrl?: string; credit?: string; creditUrl?: string; hidden?: boolean };
 /** One dropdown in the Dress Code section (Principal Sponsors, Guests, …). */
 export type DressGroup = { title: string; gentlemen: string; ladies: string; colors: string[]; note?: string; image?: string; hidden?: boolean };
-export type StoryChapter = { when: string; title: string; text: string; image: string; side?: "auto" | "left" | "right" };
+/** images: more photos for the chapter, shown after `image` (the frame turns through them gently). */
+export type StoryChapter = { when: string; title: string; text: string; image: string; images?: string[]; side?: "auto" | "left" | "right" };
 /** Which side a chapter's photo sits on: alternating, unless the chapter sets it. */
 export const photoSide = (c: StoryChapter, i: number): "left" | "right" =>
   c.side === "left" || c.side === "right" ? c.side : i % 2 ? "right" : "left";
@@ -524,6 +508,8 @@ export const photoSlotInfo = {
   savedate: "Save the Date background",
   ceremony: "Ceremony venue",
   reception: "Reception venue",
+  schedule: "Order of the Day banner",
+  playlist: "Wedding Playlist banner",
   stay: "Where to Stay banner",
   dresscode: "Dress Code banner",
   entourage: "Entourage banner",
@@ -541,9 +527,14 @@ export type Wedding = typeof defaultWedding;
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** A person's name as a key that ignores a leading title, so "Dr. Rinri Austria" and "Rinri Austria" are the same person
+ *  (titles added to names later keep old invite links and guest-list matches working). */
+const TITLES = /^(?:(?:dr|dra|mr|mrs|ms|miss|atty|engr|eng|arch|hon|rev|fr|prof|sir|gen|col|capt)-)+/;
+export const nameKey = (s: string) => slugify(s).replace(TITLES, "");
+
 export function findInvite(w: Wedding, slug: string | null) {
   if (!slug) return undefined;
-  return w.invites.find((i) => slugify(i.name) === slugify(slug));
+  return w.invites.find((i) => slugify(i.name) === slugify(slug)) ?? w.invites.find((i) => nameKey(i.name) === nameKey(slug));
 }
 
 /** Content for the browser: the RSVP guest list stays on the server (guests search it through /api/rsvp). */

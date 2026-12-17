@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, Section } from "./fields";
-import { slugify, type CustomRole, type GuestEntry, type Invite } from "@/lib/wedding";
+import { slugify, nameKey, type CustomRole, type GuestEntry, type Invite } from "@/lib/wedding";
 import { slotOf, statusOf } from "@/lib/entourage";
 import { Icon } from "./icons";
 import Seating from "./Seating";
@@ -78,15 +78,15 @@ export default function Rsvps({ children, connected, invites = [], customRoles =
 
   // replies + (search mode) the guest-list names still waiting, with the seats reserved for each
   // the Entourage (personal invites with an entourage role): always counted, answered only through their invite link
-  const entourage = useMemo(() => new Set(invites.filter((i) => i.name.trim() && slotOf(i.role, customRoles)).map((i) => slugify(i.name))), [invites, customRoles]);
+  const entourage = useMemo(() => new Set(invites.filter((i) => i.name.trim() && slotOf(i.role, customRoles)).map((i) => nameKey(i.name))), [invites, customRoles]);
 
   // replies + guest-list names still waiting (search mode) + Entourage members, with the seats reserved for each
   const lines = useMemo<Line[]>(() => {
     if (!rows) return [];
-    const pax = new Map((guestList ?? []).filter((g) => g.name.trim()).map((g) => [slugify(g.name), g]));
-    const replied = new Set(rows.map((r) => slugify(r.name)));
-    const inv = new Map(invites.filter((i) => i.name.trim()).map((i) => [slugify(i.name), i]));
-    const out: Line[] = rows.map((r) => ({ ...r, pax: pax.get(slugify(r.name))?.pax, entourage: entourage.has(slugify(r.name)) }));
+    const pax = new Map((guestList ?? []).filter((g) => g.name.trim()).map((g) => [nameKey(g.name), g]));
+    const replied = new Set(rows.map((r) => nameKey(r.name)));
+    const inv = new Map(invites.filter((i) => i.name.trim()).map((i) => [nameKey(i.name), i]));
+    const out: Line[] = rows.map((r) => ({ ...r, pax: pax.get(nameKey(r.name))?.pax, entourage: entourage.has(nameKey(r.name)) }));
     const pending = new Map<string, { name: string; pax: number }>();
     for (const [k, g] of pax) pending.set(k, { name: g.name, pax: g.pax });
     for (const k of entourage) if (!pending.has(k)) pending.set(k, { name: inv.get(k)!.name.trim(), pax: 0 });

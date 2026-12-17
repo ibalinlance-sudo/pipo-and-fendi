@@ -85,6 +85,18 @@ export default function StoryEditor({ items, onChange, uploadsEnabled }: Props) 
                     <Text label="Title" value={c.title} onChange={(v) => set(i, { title: v })} />
                     <div className="db-wide"><Area label="Story" value={c.text} onChange={(v) => set(i, { text: v })} rows={4} /></div>
                     <PhotoPicker label="Photo" value={c.image} onChange={(v) => set(i, { image: v })} enabled={uploadsEnabled} maxEdge={1600} prefer="portrait" />
+                    {/* more photos: the frame on the site turns through them after the main one */}
+                    {(c.images ?? []).map((src, k) => (
+                      <div key={k} className="db-field">
+                        <PhotoPicker label={`More photo ${k + 2}`} value={src} enabled={uploadsEnabled} maxEdge={1600} prefer="portrait"
+                          onChange={(v) => set(i, { images: (c.images ?? []).map((x, j) => (j === k ? v : x)) })} />
+                        <button type="button" className="db-linkbtn" onClick={() => set(i, { images: (c.images ?? []).filter((_, j) => j !== k) })}>Remove this photo</button>
+                      </div>
+                    ))}
+                    <div className="db-wide">
+                      <button type="button" className="db-add" onClick={() => set(i, { images: [...(c.images ?? []), ""] })}>+ Add another photo</button>
+                      <small className="db-hint"> Chapters with more than one photo fade between them on the site.</small>
+                    </div>
                     <label className="db-field">
                       <span className="db-label">Photo side</span>
                       <select value={c.side ?? "auto"} onChange={(e) => set(i, { side: e.target.value as StoryChapter["side"] })}>

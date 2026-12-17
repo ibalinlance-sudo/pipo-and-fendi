@@ -34,7 +34,7 @@ const MAP = {
   entourage: { m: M(7), d: D(5) },
   rsvp:      { m: M(6), d: D(7) },
   thanks:    { m: M(1), d: D(5) },
-  card:      { d: D(4) },            // opening card
+  card:      { d: D(3) },            // opening card
   // gallery (none of these are in entourage, the section before, or in collage c1–c6 shown by Snap & Share after it)
   g1: { m: M(1) }, g2: { d: D(9) }, g3: { m: M(9) }, g4: { d: D(3) },
   g5: { m: M(3) }, g6: { d: D(6) }, g7: { m: M(8) }, g8: { d: D(1) },
@@ -55,7 +55,7 @@ for (const [name, src] of Object.entries(MAP)) {
 
 // Small prints for the opening-screen collage (c1..c12). c1–c6 also show in Snap & Share (after the gallery), so
 // they stay out of the gallery; none repeat the opening card (L4) or envelope photos (P1, P6, P9).
-const THUMBS = [M(5), D(7), M(7), D(5), M(10), D(8), M(3), D(3), D(6), D(2), M(4), D(1)];
+const THUMBS = [M(5), D(13), M(7), D(5), M(10), D(8), M(3), D(3), D(6), D(2), M(4), D(1)];
 for (const [i, file] of THUMBS.entries()) {
   const dest = path.join(out, `c${i + 1}.webp`);
   await sharp(file).rotate().resize({ width: 520, withoutEnlargement: true }).webp({ quality: 70 }).toFile(dest);
@@ -83,7 +83,7 @@ await webp('public/images/details/background.png', 'public/images/details/backgr
 
 // wax seal, couple name (brown lettering + a white copy for dark photos), monogram mask.
 // Sources may be gone once the WebPs are made: the existing WebP/PNG outputs are then kept as they are.
-const coupleName = [`${mono}/coupleName.png`, `${mono}/couplename.png`].find((f) => fs.existsSync(f));
+const coupleName = [`${mono}/couplenamadisplay.png`, `${mono}/coupleName.png`, `${mono}/couplename.png`].find((f) => fs.existsSync(f));
 await webp(`${mono}/seal.png`, `${mono}/seal.webp`, 560, 85, true);
 if (coupleName) {
   await webp(coupleName, `${mono}/couple-name.webp`, 1400, 88, true);
