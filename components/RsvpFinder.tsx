@@ -1,9 +1,13 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { GuestEntry } from "@/lib/wedding";
+import type { FoundGuest } from "@/lib/guestList";
+import { slugify } from "@/lib/wedding";
 
 const MIN = 1;
 const letters = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "").length;
+const TITLE = /^(mr|mrs|ms|miss|dr|atty|engr|hon|arch|prof|sir|madam|rev|fr|sr|sis|bro|capt|col|gen|judge)\.?$/i;
+/** "Dr. Miguel Enrico Dial" → "Miguel": the first word that isn't a title. */
+export const firstName = (name: string) => { const p = name.trim().split(/\s+/); return p.find((w) => !TITLE.test(w)) ?? p[0] ?? ""; };
 export const initials = (name: string) => {
   const p = name.trim().split(/\s+/).filter(Boolean);
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
@@ -25,15 +29,15 @@ function Highlight({ name, query }: { name: string; query: string }) {
 }
 
 /** Step 1 (search mode): type part of your name, pick it from live suggestions. */
-export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HTMLInputElement | null>; onPick: (g: GuestEntry) => void }) {
+export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HTMLInputElement | null>; onPick: (g: FoundGuest) => void }) {
   const [q, setQ] = useState("");
-  const [res, setRes] = useState<{ matches: GuestEntry[]; suggestions: GuestEntry[] } | null>(null);
+  const [res, setRes] = useState<{ matches: FoundGuest[]; suggestions: FoundGuest[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
   const reqId = useRef(0);
-  const cache = useRef(new Map<string, { matches: GuestEntry[]; suggestions: GuestEntry[] }>());
+  const cache = useRef(new Map<string, { matches: FoundGuest[]; suggestions: FoundGuest[] }>());
 
   useEffect(() => {
     const term = q.trim();
@@ -92,7 +96,7 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
 
   return (
     <div className="rf">
-      <p className="rf-intro">Let&apos;s find your invitation. Start typing your name as written on it.</p>
+      <p className="rf-intro">Let&apos;s find your invitation. Type your name as it appears on it, then tap it below.</p>
       <div className={`rf-combo ${open ? "is-open" : ""}`} ref={combo}>
         <div className={`rf-box ${busy ? "is-busy" : ""}`}>
           <svg className="rf-glass" viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
@@ -107,7 +111,7 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
         {open && (
           <div className="rf-pop" style={{ maxHeight: room }} aria-live="polite">
             {busy && !res && <ul className="rf-list" aria-hidden>{[0, 1, 2].map((i) => <li key={i} className="rf-skel"><span /><span /></li>)}</ul>}
-            {failed && <p className="rf-tip">We couldn&apos;t search just now. Please try again in a moment.</p>}
+            {failed && <p className="rf-tip">We couldn&apos;t reach the guest list just now. Please try again in a moment.</p>}
             {res && (
               <>
                 {!res.matches.length && !!res.suggestions.length && <p className="rf-dym">Did you mean…</p>}
@@ -119,7 +123,9 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
                           className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(g)}>
                           <span className="rf-ini" aria-hidden>{initials(g.name)}</span>
                           <span className="rf-name">{res.matches.length ? <Highlight name={g.name} query={q} /> : g.name}</span>
-                          <span className="rf-seat">{g.pax} {g.pax === 1 ? "seat" : "seats"}</span>
+                          {g.entourage
+                            ? <span className="rf-tag">Entourage</span>
+                            : <span className="rf-seat">{g.pax} {g.pax === 1 ? "seat" : "seats"}</span>}
                         </button>
                       </li>
                     ))}
@@ -127,8 +133,8 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
                 )}
                 {!options.length && (
                   <div className="rf-none">
-                    <strong>No name matches “{q.trim()}”</strong>
-                    <span>Try only your first or last name, as written on your invitation. Still nothing? Message the couple.</span>
+                    <strong>We couldn’t find “{q.trim()}”</strong>
+                    <span>Try just your first or last name, spelled as on your invitation. If you still can’t find it, please message the couple and they’ll sort it out.</span>
                   </div>
                 )}
               </>
@@ -141,8 +147,8 @@ export function GuestFinder({ inputRef, onPick }: { inputRef: React.RefObject<HT
 }
 
 /** Step 2 header: the found guest, shown like a place card. */
-export function GuestTicket({ guest, onReset }: { guest: GuestEntry; onReset: () => void }) {
-  const first = guest.name.trim().split(/\s+/)[0];
+export function GuestTicket({ guest, onReset }: { guest: FoundGuest; onReset: () => void }) {
+  const first = firstName(guest.name);
   return (
     <div className="rt">
       <span className="rt-seal" aria-hidden>{initials(guest.name)}</span>
@@ -171,5 +177,47 @@ export function PaxPicker({ max, value, onChange }: { max: number; value: number
         <button key={n} type="button" role="radio" aria-checked={value === n} className={value === n ? "on" : ""} onClick={() => onChange(n)}>{n}</button>
       ))}
     </div>
+  );
+}
+
+/** An entourage member found in the search: they already answered on their personal invitation. */
+export function EntourageTicket({ guest, onReset }: { guest: FoundGuest; onReset: () => void }) {
+  const first = firstName(guest.name);
+  const ent = guest.entourage!;
+  const note = ent.status === "approved"
+    ? <><strong>You&apos;re all set!</strong> You already said yes on your personal invitation, so your place with us is saved. You&apos;re welcome to update your seats or leave us a note below.</>
+    : ent.status === "declined"
+      ? <>You let us know on your personal invitation that you can&apos;t make it, and <strong>you&apos;ll be truly missed</strong>. If your plans change, you can reply again there anytime.</>
+      : <>We prepared <strong>a personal invitation just for you</strong>. Please open it to give us your answer. We can&apos;t wait to hear from you!</>;
+  return (
+    <div className="re">
+      <div className="rt rt-ent">
+        <span className="rt-seal" aria-hidden>{initials(guest.name)}</span>
+        <div className="rt-text">
+          <small>Part of our entourage</small>
+          <strong>Hello, {first}!</strong>
+          <span>{guest.name}{ent.status === "approved" ? ` · ${guest.pax} ${guest.pax === 1 ? "seat" : "seats"} reserved for you` : ""}</span>
+        </div>
+        <button type="button" className="rt-reset" onClick={onReset}>Not you?</button>
+      </div>
+      <PersonalLink name={guest.name} />
+      <p className={`re-note re-note-${ent.status}`}>
+        <span className="re-badge" aria-hidden>{ent.status === "approved" ? "✓" : ent.status === "declined" ? "✉" : "♥"}</span>
+        <span>{note}</span>
+      </p>
+    </div>
+  );
+}
+
+/** Their own invitation, opened from a button (the address itself is never shown). */
+function PersonalLink({ name }: { name: string }) {
+  return (
+    <a className="re-link" href={`/?to=${slugify(name)}`} target="_blank" rel="noopener">
+      <span className="re-link-text">
+        <small>Your personal invitation</small>
+        <strong>View my invitation</strong>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>
+    </a>
   );
 }

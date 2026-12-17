@@ -1019,3 +1019,4 @@
   .db-fold > summary { padding: 12px; }
   .db-fold-body { padding: 2px 12px 12px; }
 }
+.db-rs-with { display: block; margin-top: 2px; font-size: .74rem; line-height: 1.35; color: #8a7f74; font-style: italic; }

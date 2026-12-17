@@ -1,7 +1,10 @@
 import { getContent } from "./content";
-import { slotOf, statusOf } from "./entourage";
+import { GROUPS, slotOf, statusOf } from "./entourage";
 import { loadRows } from "./wishes";
-import { slugify, type GuestEntry, type Wedding } from "./wedding";
+import { nameKey, slugify, type GuestEntry, type InviteStatus, type Wedding } from "./wedding";
+
+/** A search result. Entourage members carry their role and their personal-invite status. */
+export type FoundGuest = GuestEntry & { entourage?: { role: string; status: InviteStatus } };
 
 /**
  * Names that already confirmed they're coming: an "attending" row in the RSVP sheet,
@@ -77,26 +80,59 @@ export function fuzzyScore(typed: string[], name: string): number | null {
 }
 
 /**
+ * Entourage members shown in the RSVP search as "already invited by personal link": everyone with an entourage role
+ * when they reply through their link, otherwise only those who already accepted it. Seats come from the guest list (or 1).
+ */
+function entourageEntries(content: Wedding, list: GuestEntry[]): FoundGuest[] {
+  const byLink = content.rsvp.entourageReplyByLink !== false;
+  // matched without titles, so "Mr. Conrado Ebreo" gets the seats of "Conrado Ebreo" on the guest list
+  const pax = new Map(list.map((g) => [nameKey(g.name), g.pax]));
+  const seen = new Set<string>();
+  const out: FoundGuest[] = [];
+  for (const i of content.invites ?? []) {
+    const name = i.name.trim(), key = nameKey(name), slot = slotOf(i.role, content.customRoles);
+    const status = statusOf(i);
+    if (!key || !slot || seen.has(key) || (!byLink && status !== "approved")) continue;
+    seen.add(key);
+    // their own role as typed on the invite ("Flower Boy", "our Ninong" → "Ninong"), else the group's name
+    const typed = i.role.trim().replace(/^(part of\s+)?(our|the|a|an|my)\s+/i, "");
+    const role = typed ? typed.charAt(0).toUpperCase() + typed.slice(1) : slot.sub || GROUPS.find((g) => g.key === slot.group)?.label || "Entourage";
+    out.push({ name, pax: pax.get(key) ?? 1, entourage: { role, status } });
+  }
+  return out;
+}
+
+/**
  * Public RSVP search: every word typed must start one of the name's words (suggestions from the first letter),
  * and at most 6 matches come back — enough to find yourself, not to read the guest list.
  * With no match, up to 3 close spellings come back as suggestions ("Did you mean…?").
+ * Entourage members are always findable, flagged, so they learn they're already on their personal invitation.
  */
-export async function searchGuests(query: string): Promise<{ matches: GuestEntry[]; suggestions: GuestEntry[] }> {
+export async function searchGuests(query: string): Promise<{ matches: FoundGuest[]; suggestions: FoundGuest[] }> {
   const q = words(query.slice(0, 80));
   if (!q.length) return { matches: [], suggestions: [] };
   const content = await getContent();
   const done = await confirmedKeys(content);
-  const ent = entourageKeys(content);
-  const list = cleanGuestList(content.rsvp.guestList).filter((g) => !done.has(slugify(g.name)) && !ent.has(slugify(g.name)));
+  const guests = cleanGuestList(content.rsvp.guestList);
+  const ent = entourageEntries(content, guests);
+  const entKeys = new Set(ent.map((e) => nameKey(e.name)));
+  const list: FoundGuest[] = [...guests.filter((g) => !done.has(slugify(g.name)) && !entKeys.has(nameKey(g.name))), ...ent];
   const matches = list.filter((g) => prefixMatch(q, g.name)).slice(0, 6);
   if (matches.length) return { matches, suggestions: [] };
   const suggestions = list
     .map((g) => ({ g, total: fuzzyScore(q, g.name) }))
-    .filter((x): x is { g: GuestEntry; total: number } => x.total !== null)
+    .filter((x): x is { g: FoundGuest; total: number } => x.total !== null)
     .sort((a, b) => a.total - b.total)
     .slice(0, 3)
     .map((x) => x.g);
   return { matches: [], suggestions };
+}
+
+/** The entourage entry for this exact name (as shown in the search), if any. */
+export async function entourageByName(name: string): Promise<FoundGuest | undefined> {
+  const key = nameKey(name);
+  const content = await getContent();
+  return entourageEntries(content, cleanGuestList(content.rsvp.guestList)).find((e) => nameKey(e.name) === key);
 }
 
 /** The encoded entry for this exact name, if any, and whether they already confirmed. */

@@ -5,6 +5,7 @@ import { slotOf, statusOf, type Group } from "@/lib/entourage";
 import { useWedding } from "./WeddingProvider";
 import Monogram from "./Monogram";
 import LetterMessage from "./LetterMessage";
+import { firstName } from "./RsvpFinder";
 
 type NoteKey = keyof Wedding["letter"]["notes"];
 const NOTE_FOR: Record<Group, NoteKey> = {
@@ -34,7 +35,7 @@ export default function PersonalLetter() {
   }, []);
   if (!invite) return null;
 
-  const nick = invite.nickname.trim() || invite.name.trim().split(/\s+/)[0];
+  const nick = invite.nickname.trim() || firstName(invite.name);
   const status = statusOf(invite);
   const slot = slotOf(invite.role, wedding.customRoles);
   const note = slot ? wedding.letter.notes?.[NOTE_FOR[slot.group]]?.replace(/\{nickname\}/g, nick) : "";

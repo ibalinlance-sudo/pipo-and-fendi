@@ -237,9 +237,10 @@ var RSVP_COLS = {
   guests: ['guests', 'pax', 'seats', 'number of guests'],
   phone: ['phone', 'phone number', 'mobile', 'mobile number', 'contact', 'contact number'],
   message: ['message', 'wish', 'wishes', 'note'],
-  link: ['personal link', 'link', 'invite']
+  link: ['personal link', 'link', 'invite'],
+  companions: ['companions', 'companion names', 'with', 'plus ones', 'guest names']
 };
-var RSVP_TITLES = { submittedAt: 'Submitted At', name: 'Name', attending: 'Attending', guests: 'Guests', phone: 'Phone', message: 'Message', link: 'Personal Link' };
+var RSVP_TITLES = { submittedAt: 'Submitted At', name: 'Name', attending: 'Attending', guests: 'Guests', phone: 'Phone', message: 'Message', link: 'Personal Link', companions: 'Companions' };
 
 /** The RSVP sheet and the column number of each field (missing columns are added to the header row). */
 function rsvpSheet() {
@@ -273,6 +274,7 @@ function rsvpAppend(o) {
   row[t.col.phone - 1] = safeCell(o.phone || '');
   row[t.col.message - 1] = safeCell(o.message || '');
   row[t.col.link - 1] = safeCell(o.link || '');
+  row[t.col.companions - 1] = safeCell(o.companions || '');
   t.sh.appendRow(row);
 }
 
@@ -291,7 +293,7 @@ function updateRsvp(d) {
     var t = rsvpSheet(), sh = t.sh, c = t.col, row = Number(d.row) || 0;
     if (!row) {
       var at = new Date().toISOString();
-      rsvpAppend({ submittedAt: at, name: name, attending: attending, guests: guests, phone: d.phone, message: d.message, link: '' });
+      rsvpAppend({ submittedAt: at, name: name, attending: attending, guests: guests, phone: d.phone, message: d.message, link: '', companions: d.companions });
       return { ok: true, row: sh.getLastRow(), submittedAt: at };
     }
     if (row < 2 || row > sh.getLastRow()) return { ok: false, error: 'That reply is no longer in the sheet. Refresh and try again.' };
@@ -301,6 +303,8 @@ function updateRsvp(d) {
     sh.getRange(row, c.guests).setValue(guests);
     sh.getRange(row, c.phone).setValue(safeCell(String(d.phone || '').slice(0, 30)));
     sh.getRange(row, c.message).setValue(safeCell(String(d.message || '').slice(0, 1000)));
+    // names of the people coming with them (RSVP search, entourage); left as is when not sent (dashboard edits)
+    if (typeof d.companions === 'string') sh.getRange(row, c.companions).setValue(attending === 'yes' ? safeCell(d.companions) : '');
     return { ok: true, row: row };
   } finally {
     lock.releaseLock();
@@ -343,7 +347,8 @@ function readRsvps() {
       guests: attending === 'yes' ? (guests > 0 ? guests : 1) : (guests > 0 ? guests : 0),
       phone: String(r[c.phone - 1]).trim(),
       message: String(r[c.message - 1]).trim(),
-      guestLink: String(r[c.link - 1]).trim()
+      guestLink: String(r[c.link - 1]).trim(),
+      companions: String(r[c.companions - 1]).trim()
     };
   }).filter(function (x) { return x.name || x.message; });
 }
